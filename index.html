@@ -1,0 +1,2664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Seleksi & Asesmen Karyawan - PT Minum Rempah Indonesia</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght=0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2pdf JS for PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        herbal: {
+                            50: '#f2f8f4',
+                            100: '#e1efe6',
+                            200: '#c5dfd0',
+                            300: '#9bc8b0',
+                            400: '#6da98c',
+                            500: '#4c8d6f',
+                            600: '#3a7157',
+                            700: '#2f5b47',
+                            800: '#274a3b',
+                            900: '#213f32',
+                            950: '#12251e',
+                        },
+                        rempah: {
+                            50: '#fffbf0',
+                            100: '#fef3d1',
+                            200: '#fde5a2',
+                            300: '#fcd36c',
+                            400: '#fbbb3b',
+                            500: '#f49c18',
+                            600: '#d77a0f',
+                            700: '#b35b10',
+                            800: '#8f4611',
+                            900: '#723811',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-herbal-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-rempah-200">
+
+    <!-- Top Status Bar & Connectivity Indicators -->
+    <header class="bg-herbal-900 text-white py-3 px-4 md:px-8 flex flex-col sm:flex-row justify-between items-center border-b border-herbal-800 gap-4 shadow-md sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="bg-rempah-500 text-white p-2 rounded-xl shadow-inner font-serif font-bold text-xl tracking-tight flex items-center justify-center w-10 h-10">
+                M
+            </div>
+            <div>
+                <h1 class="font-serif font-bold text-lg md:text-xl tracking-wide text-rempah-300">PT MINUM REMPAH INDONESIA</h1>
+                <p class="text-xs text-herbal-200 uppercase tracking-widest font-semibold">Sistem Asesmen Karir & Karakter Terpadu</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+            <!-- Firebase Connection Indicator -->
+            <div class="flex items-center gap-2 bg-herbal-950/60 px-3 py-1.5 rounded-full border border-herbal-800">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span id="firebase-ping-animate" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                    <span id="firebase-status" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+                </span>
+                <span class="text-gray-300 font-medium">Firebase</span>
+            </div>
+
+            <!-- Google Sheets Indicator -->
+            <div class="flex items-center gap-2 bg-herbal-950/60 px-3 py-1.5 rounded-full border border-herbal-800">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span id="sheet-ping-animate" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                    <span id="sheet-status" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+                </span>
+                <span class="text-gray-300 font-medium">Sheets</span>
+            </div>
+
+            <!-- Fonnte WA Indicator -->
+            <div class="flex items-center gap-2 bg-herbal-950/60 px-3 py-1.5 rounded-full border border-herbal-800">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span id="wa-ping-animate" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                    <span id="wa-status" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+                </span>
+                <span class="text-gray-300 font-medium">WA Gateway</span>
+            </div>
+
+            <!-- Go to Dashboard Authentication -->
+            <button id="btn-goto-auth" class="bg-rempah-600 hover:bg-rempah-500 text-white font-semibold px-4 py-1.5 rounded-lg transition-all flex items-center gap-2 shadow-md">
+                <i class="fa-solid fa-lock"></i> Panel Admin
+            </button>
+        </div>
+    </header>
+
+    <!-- Notification Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full"></div>
+
+    <!-- Custom Confirmation Modal (Bypass standard alert/confirm) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl p-6 text-center transform scale-100 transition-all">
+            <div class="w-16 h-16 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-circle-question text-2xl animate-bounce"></i>
+            </div>
+            <h3 id="confirm-title" class="font-serif font-extrabold text-lg text-herbal-950">Konfirmasi</h3>
+            <p id="confirm-message" class="text-xs text-slate-500 mt-2 leading-relaxed">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+            <div class="flex gap-3 mt-6">
+                <button id="btn-confirm-cancel" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition-all">Batal</button>
+                <button id="btn-confirm-proceed" class="flex-1 bg-herbal-850 hover:bg-herbal-800 text-white font-bold py-2.5 rounded-xl text-xs transition-all shadow-md">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex flex-col justify-center items-center py-8 px-4 md:px-8 max-w-7xl w-full mx-auto">
+        
+        <!-- ================= VIEW 1: REGISTRATION ================= -->
+        <section id="view-registration" class="w-full max-w-2xl bg-white rounded-3xl shadow-xl p-8 border border-herbal-100/50 transition-all duration-300 transform scale-100">
+            <div class="text-center mb-8">
+                <span class="bg-herbal-100 text-herbal-800 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">Pendaftaran Pelamar Terpadu</span>
+                <h2 class="font-serif text-3xl font-extrabold text-herbal-900 mt-3">Formulir Asesmen Karir & Karakter</h2>
+                <p class="text-sm text-slate-500 mt-2">Isilah data di bawah ini sejujur-jujurnya sesuai dengan profil dan riwayat Anda.</p>
+            </div>
+
+            <form id="form-registration" class="space-y-6">
+                <!-- Section 1: Data Diri Utama -->
+                <div class="border-b border-slate-100 pb-4">
+                    <h3 class="text-xs font-black text-herbal-800 uppercase tracking-widest mb-4"><i class="fa-solid fa-address-card mr-2"></i> 1. Informasi Dasar</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Nama Lengkap</label>
+                            <input type="text" id="reg-name" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-herbal-500 focus:bg-white transition-all text-sm font-medium" placeholder="Nama Lengkap Anda">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">No. WhatsApp Aktif</label>
+                            <input type="tel" id="reg-phone" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-herbal-500 focus:bg-white transition-all text-sm font-medium" placeholder="08xxxxxxxxxx">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Pilihan Posisi</label>
+                            <select id="reg-role" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-herbal-500 focus:bg-white transition-all text-sm font-medium text-slate-750">
+                                <!-- Loaded dynamically via JS -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Usia (Tahun)</label>
+                            <input type="number" id="reg-age" required min="17" max="60" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-herbal-500 focus:bg-white transition-all text-sm font-medium" placeholder="Contoh: 24">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Pendidikan Terakhir</label>
+                            <select id="reg-education" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-herbal-500 focus:bg-white transition-all text-sm font-medium text-slate-750">
+                                <!-- Loaded dynamically via JS -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Informasi Pengalaman, Minat, Hambatan -->
+                <div>
+                    <h3 class="text-xs font-black text-herbal-800 uppercase tracking-widest mb-4"><i class="fa-solid fa-briefcase mr-2"></i> 2. Pengalaman & Kinerja</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Hobi / Aktivitas Waktu Luang</label>
+                            <input type="text" id="reg-hobbies" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-herbal-500 focus:bg-white text-sm font-medium" placeholder="Contoh: Membaca, Olahraga, Menggambar">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Total Masa Kerja (Tahun/Bulan)</label>
+                            <input type="text" id="reg-tenure" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-herbal-500 focus:bg-white text-sm font-medium" placeholder="Contoh: 2 Tahun 3 Bulan">
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Riwayat Pekerjaan Sebelumnya</label>
+                        <textarea id="reg-experience" required rows="2" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-herbal-500 focus:bg-white text-sm font-medium" placeholder="Sebutkan nama perusahaan, posisi, dan deskripsi singkat pekerjaan Anda..."></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Keinginan / Motivasi Utama Bekerja</label>
+                            <textarea id="reg-ambitions" required rows="2" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-herbal-500 focus:bg-white text-sm font-medium" placeholder="Apa tujuan atau pencapaian terbesar yang ingin Anda raih di PT MRI?"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Kendala / Tantangan Terbesar Saat Bekerja</label>
+                            <textarea id="reg-constraints" required rows="2" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-herbal-500 focus:bg-white text-sm font-medium" placeholder="Kendala apa yang sering Anda hadapi (misal: adaptasi, stres, atau lingkungan)?"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-3">
+                    <button type="submit" class="w-full bg-herbal-800 hover:bg-herbal-750 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 group">
+                        Daftar & Lihat Instruksi <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ================= VIEW 2: INSTRUCTIONS ================= -->
+        <section id="view-instructions" class="hidden w-full max-w-2xl bg-white rounded-3xl shadow-xl p-8 border border-herbal-100/50">
+            <div class="text-center mb-6">
+                <span class="bg-rempah-100 text-rempah-800 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">Instruksi & Persiapan</span>
+                <h2 class="font-serif text-3xl font-extrabold text-herbal-900 mt-3">Panduan Tes Seleksi</h2>
+            </div>
+
+            <div class="bg-amber-50 border-l-4 border-rempah-500 p-4 rounded-r-2xl mb-6 text-sm text-amber-950">
+                <p class="font-semibold"><i class="fa-solid fa-clock mr-2 animate-pulse"></i> Batas Waktu Ujian: 120 Menit</p>
+                <p class="mt-1 text-xs">Sistem akan melakukan auto-submit jika pengisian melewati batas waktu yang ditentukan.</p>
+            </div>
+
+            <div class="space-y-4 text-slate-600 text-sm leading-relaxed mb-8">
+                <div class="flex gap-3">
+                    <div class="flex-shrink-0 w-6 h-6 bg-herbal-100 text-herbal-800 rounded-full flex items-center justify-center font-bold text-xs mt-0.5">1</div>
+                    <p>Ujian ini mencakup total <strong>800 soal pilihan ganda</strong> yang terintegrasi secara acak: <strong>IQ, EQ, SQ, Karakter DISC, Psikotes, Keahlian Teknis, dan Skrining Risiko Perilaku</strong>.</p>
+                </div>
+                <div class="flex gap-3">
+                    <div class="flex-shrink-0 w-6 h-6 bg-herbal-100 text-herbal-800 rounded-full flex items-center justify-center font-bold text-xs mt-0.5">2</div>
+                    <p>Sistem terhubung langsung ke basis data cloud Firebase, Google Sheets, dan akan mengirim ringkasan laporan langsung ke WhatsApp pimpinan saat Anda menyelesaikan pengisian.</p>
+                </div>
+                <div class="flex gap-3">
+                    <div class="flex-shrink-0 w-6 h-6 bg-herbal-100 text-herbal-800 rounded-full flex items-center justify-center font-bold text-xs mt-0.5">3</div>
+                    <p>Skrining risiko juga mencakup analisis kecenderungan pinjol, judol, rekam hukum, dan kedisiplinan organisasi.</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button id="btn-back-to-reg" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3.5 px-6 rounded-xl transition-all">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> Kembali
+                </button>
+                <button id="btn-start-test" class="flex-1 bg-herbal-850 hover:bg-herbal-800 text-white font-bold py-3.5 px-6 rounded-xl transition-all shadow-md">
+                    Mulai Tes Sekarang <i class="fa-solid fa-bolt ml-2"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= VIEW 3: ARENA TEST (DASHBOARD SOAL) ================= -->
+        <section id="view-test" class="hidden w-full flex flex-col lg:flex-row gap-8">
+            <div class="w-full lg:w-1/4 flex flex-col gap-6">
+                <!-- Info & Timer Card -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-100 flex flex-col items-center text-center">
+                    <div class="w-20 h-20 rounded-full bg-rempah-50 flex items-center justify-center border border-rempah-200 text-rempah-600 mb-3">
+                        <i class="fa-regular fa-clock text-3xl animate-spin" style="animation-duration: 10s"></i>
+                    </div>
+                    <div class="text-xs uppercase font-bold tracking-widest text-slate-400">Sisa Waktu Pengerjaan</div>
+                    <div id="test-timer" class="font-serif font-black text-3xl text-herbal-900 mt-1">120:00</div>
+                    <div class="w-full bg-slate-100 rounded-full h-1.5 mt-4 overflow-hidden">
+                        <div id="timer-progress-bar" class="bg-gradient-to-r from-rempah-500 to-herbal-600 h-full w-full transition-all duration-1000"></div>
+                    </div>
+                </div>
+
+                <!-- Sub-Test Trackers -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-100">
+                    <h3 class="font-serif font-bold text-lg text-herbal-950 mb-4 pb-2 border-b border-slate-100">Progres Sub-Tes</h3>
+                    <div class="space-y-3" id="categories-tracker-list"></div>
+                </div>
+            </div>
+
+            <!-- Question Box Panel -->
+            <div class="w-full lg:w-3/4 flex flex-col gap-6">
+                <div class="bg-white rounded-3xl shadow-lg p-6 md:p-8 border border-slate-100/50 flex flex-col min-h-[400px]">
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="flex items-center gap-3">
+                            <span id="current-category-badge" class="bg-herbal-100 text-herbal-800 text-xs px-3.5 py-1.5 rounded-full font-bold uppercase tracking-wider">Tes</span>
+                            <span class="text-xs text-slate-400 font-semibold" id="current-question-count">Soal 1 dari 800</span>
+                        </div>
+                        <div class="text-sm font-bold text-herbal-800" id="global-progress-percent">0% Selesai</div>
+                    </div>
+
+                    <div class="w-full bg-slate-100 rounded-full h-2 mb-8">
+                        <div id="global-progress-bar" class="bg-gradient-to-r from-herbal-500 to-herbal-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+
+                    <div id="question-container" class="flex-grow flex flex-col justify-center">
+                        <h4 id="question-text" class="text-lg md:text-xl font-bold text-slate-800 mb-6 leading-relaxed">Loading questions...</h4>
+                        <div id="options-container" class="space-y-3.5 mb-8"></div>
+                    </div>
+
+                    <div class="flex justify-between items-center border-t border-slate-100 pt-6 mt-6">
+                        <button id="btn-prev-question" class="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold py-3 px-6 rounded-xl transition-all disabled:opacity-40 flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+                        </button>
+                        <div class="flex gap-3">
+                            <button id="btn-next-question" class="bg-herbal-800 hover:bg-herbal-750 text-white font-bold py-3 px-6 rounded-xl transition-all flex items-center gap-2">
+                                Berikutnya <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button id="btn-submit-test" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 px-8 rounded-xl transition-all shadow-lg flex items-center gap-2">
+                                <i class="fa-solid fa-check"></i> Selesaikan Tes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shortcuts panel of all questions -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-100">
+                    <h4 class="font-serif font-bold text-slate-800 mb-4 text-sm uppercase tracking-wider">Navigasi Lembar Jawaban</h4>
+                    <div id="quick-navigation-grid" class="flex flex-wrap gap-2 max-h-40 overflow-y-auto p-1 custom-scrollbar"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= VIEW 4: COMPLETED SCREEN ================= -->
+        <section id="view-completed" class="hidden w-full max-w-lg bg-white rounded-3xl shadow-xl p-8 border border-herbal-100/50 text-center">
+            <div class="w-24 h-24 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner border border-emerald-100">
+                <i class="fa-solid fa-circle-check text-4xl animate-bounce"></i>
+            </div>
+            
+            <h2 class="font-serif text-3xl font-extrabold text-herbal-900 mb-3">Asesmen Selesai!</h2>
+            <p class="text-sm text-slate-500 mb-6 leading-relaxed">Terima kasih atas partisipasi Anda. Jawaban Anda secara otomatis langsung terkirim dan tersinkronisasi ke server pusat kami.</p>
+
+            <div class="bg-slate-50 p-4 rounded-2xl mb-8 text-left space-y-2.5 border border-slate-100 text-xs">
+                <p><strong>Nama:</strong> <span id="completed-name">-</span></p>
+                <p><strong>No. WA:</strong> <span id="completed-phone">-</span></p>
+                <p><strong>Posisi:</strong> <span id="completed-role">-</span></p>
+                <p><strong>Waktu Selesai:</strong> <span id="completed-time">-</span></p>
+            </div>
+
+            <button id="btn-restart-app" class="w-full bg-herbal-850 hover:bg-herbal-800 text-white font-bold py-3.5 px-6 rounded-xl transition-all shadow-md">
+                Kembali ke Beranda <i class="fa-solid fa-house ml-2"></i>
+            </button>
+        </section>
+
+        <!-- ================= VIEW 5: DASHBOARD LOGIN AUTH ================= -->
+        <section id="view-dashboard-auth" class="hidden w-full max-w-md bg-white rounded-3xl shadow-xl p-8 border border-herbal-100/50">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-rempah-50 text-rempah-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <i class="fa-solid fa-shield-halved text-2xl"></i>
+                </div>
+                <h2 class="font-serif text-2xl font-extrabold text-herbal-900">Keamanan Administrator</h2>
+                <p class="text-sm text-slate-500 mt-2">Masukkan kata sandi khusus administrator untuk melanjutkan.</p>
+            </div>
+
+            <form id="form-dashboard-auth" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Password Dashboard</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-key"></i>
+                        </span>
+                        <input type="password" id="auth-password" required class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-herbal-500 focus:bg-white text-sm font-medium" placeholder="Masukkan password...">
+                        <button type="button" id="btn-toggle-password" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" id="btn-cancel-auth" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-4 rounded-xl transition-all text-sm">Batal</button>
+                    <button type="submit" class="flex-1 bg-herbal-850 hover:bg-herbal-800 text-white font-bold py-3 px-4 rounded-xl transition-all text-sm shadow-md">Masuk Dashboard</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ================= VIEW 6: DASHBOARD PANEL ADMIN ================= -->
+        <section id="view-dashboard" class="hidden w-full flex flex-col gap-8 transition-all duration-300">
+            
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-3xl shadow-md border border-slate-100">
+                <div>
+                    <span class="bg-rempah-100 text-rempah-800 text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider">Halaman Admin</span>
+                    <h2 class="font-serif text-3xl font-extrabold text-herbal-900 mt-2">Dashboard Asesmen Pusat & Analisis AI</h2>
+                    <p class="text-sm text-slate-500 mt-1">Kelola data peserta, kelola bank soal, kelola variabel jabatan/syarat, serta amati analisis AI HRD global secara real-time.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="btn-refresh-dashboard" class="bg-slate-100 hover:bg-slate-200 text-slate-750 font-bold py-2.5 px-4 rounded-xl text-xs transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-rotate"></i> Refresh
+                    </button>
+                    <button id="btn-open-settings" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold py-2.5 px-4 rounded-xl text-xs transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-gears"></i> Setelan API
+                    </button>
+                    <button id="btn-logout-dashboard" class="bg-rose-500 hover:bg-rose-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-all flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs in Dashboard Admin -->
+            <div class="flex border-b border-slate-200 gap-2 bg-white p-2 rounded-2xl shadow-sm overflow-x-auto custom-scrollbar">
+                <button class="tab-btn px-5 py-3 rounded-xl text-xs font-bold uppercase transition-all flex items-center gap-2 bg-herbal-850 text-white whitespace-nowrap" data-tab="tab-results">
+                    <i class="fa-solid fa-users text-sm"></i> Pelamar, Peringkat & Matriks AI
+                </button>
+                <button class="tab-btn px-5 py-3 rounded-xl text-xs font-bold uppercase transition-all flex items-center gap-2 text-slate-500 hover:bg-slate-100 whitespace-nowrap" data-tab="tab-questions">
+                    <i class="fa-solid fa-book text-sm"></i> Manajemen Soal
+                </button>
+                <button class="tab-btn px-5 py-3 rounded-xl text-xs font-bold uppercase transition-all flex items-center gap-2 text-slate-500 hover:bg-slate-100 whitespace-nowrap" data-tab="tab-roles-educations">
+                    <i class="fa-solid fa-sliders text-sm"></i> Manajemen Jabatan & Syarat
+                </button>
+                <button class="tab-btn px-5 py-3 rounded-xl text-xs font-bold uppercase transition-all flex items-center gap-2 text-slate-500 hover:bg-slate-100 whitespace-nowrap" data-tab="tab-documentation">
+                    <i class="fa-solid fa-circle-question text-sm"></i> Panduan Koneksi
+                </button>
+            </div>
+
+            <!-- TAB 1: RESULTS TABLE & DEEP AI ANALYTICS -->
+            <div id="tab-results" class="tab-content flex flex-col gap-8">
+                <!-- Dashboard Statistics Card Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Pelamar</span>
+                            <div class="font-serif font-black text-3xl text-slate-800 mt-1" id="stat-total-candidates">0</div>
+                        </div>
+                        <div class="w-12 h-12 bg-herbal-50 text-herbal-600 rounded-2xl flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pelamar Acaraki</span>
+                            <div class="font-serif font-black text-3xl text-slate-800 mt-1" id="stat-total-acaraki">0</div>
+                        </div>
+                        <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-mortar-pestle"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pelamar Kasir</span>
+                            <div class="font-serif font-black text-3xl text-slate-800 mt-1" id="stat-total-kasir">0</div>
+                        </div>
+                        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-cash-register"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pelamar Kapten</span>
+                            <div class="font-serif font-black text-3xl text-slate-800 mt-1" id="stat-total-kapten">0</div>
+                        </div>
+                        <div class="w-12 h-12 bg-sky-50 text-sky-600 rounded-2xl flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 9-Box Talent & Risk Matrix Heatmap -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                    <div class="border-b border-slate-100 pb-3 mb-4">
+                        <h3 class="font-serif font-bold text-lg text-slate-800">Matriks Pemetaan Talenta & Risiko (9-Box Talent Matrix)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Klasifikasi pelamar berdasarkan tingkat Risiko Perilaku (Pinjol, Judol, Kriminal, Ormas) dan Kesesuaian Keterampilan.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <!-- Y-Axis High Risk Row -->
+                        <div class="flex flex-col gap-2">
+                            <div class="bg-rose-50 border border-rose-100 p-4 rounded-2xl min-h-[140px]">
+                                <span class="bg-rose-200 text-rose-800 px-2.5 py-1 rounded-md text-[9px] font-black uppercase"><i class="fa-solid fa-triangle-exclamation"></i> Risiko Tinggi / Kompetensi Rendah</span>
+                                <h4 class="text-xs font-bold text-rose-950 mt-2">Sangat Berisiko (Tolak)</h4>
+                                <div id="matrix-high-low" class="flex flex-wrap gap-1 mt-2 text-[10px] text-slate-600 font-semibold"></div>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-100 p-4 rounded-2xl min-h-[140px]">
+                                <span class="bg-rose-200 text-rose-800 px-2.5 py-1 rounded-md text-[9px] font-black uppercase"><i class="fa-solid fa-triangle-exclamation"></i> Risiko Tinggi / Kompetensi Sedang</span>
+                                <h4 class="text-xs font-bold text-rose-950 mt-2">Risiko Integritas (Tolak)</h4>
+                                <div id="matrix-high-med" class="flex flex-wrap gap-1 mt-2 text-[10px] text-slate-600 font-semibold"></div>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-100 p-4 rounded-2xl min-h-[140px]">
+                                <span class="bg-rose-200 text-rose-800 px-2.5 py-1 rounded-md text-[9px] font-black uppercase"><i class="fa-solid fa-triangle-exclamation"></i> Risiko Tinggi / Kompetensi Tinggi</span>
+                                <h4 class="text-xs font-bold text-rose-950 mt-2">Risiko Keamanan (Tolak)</h4>
+                                <div id="matrix-high-high" class="flex flex-wrap gap-1 mt-2 text-[10px] text-slate-600 font-semibold"></div>
+                            </div>
+                        </div>
+
+                        <!-- Y-Axis Medium Risk Row -->
+                        <div class="flex flex-col gap-2">
+                            <div class="bg-amber-50 border border-amber-100 p-4 rounded-2xl min-h-[140px]">
+                                <span class="bg-amber-200 text-amber-800 px-2.5 py-1 rounded-md text-[9px] font-black uppercase"><i class="fa-solid fa-triangle-exclamation"></i> Risiko Sedang / Kompetensi Rendah</span>
+                                <h4 class="text-xs font-bold text-amber-950 mt-2">Tidak Direkomendasikan</h4>
+                                <div id="matrix-med-low" class="flex flex-wrap gap-1 mt-2 text-[10px] text-slate-600 font-semibold"></div>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-100 p-4 rounded-2xl min-h-[140px]">
+                                <span class="bg-amber-200 text-amber-800 px-2.5 py-1 rounded-md text-[9px] font-black uppercase"><i class="fa-solid fa-triangle-exclamation"></i> Risiko Sedang / Kompetensi Sedang</span>
+                                <h4 class="text-xs font-bold text-amber-950 mt-2">Pertimbangkan (Pantau)</h4>
+                                <div id="matrix-med-med" class="flex flex-wrap gap-1 mt-2 text-[10px] text-slate-600 font-semibold"></div>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-100 p-4 rounded-2xl min-h-[140px]">
+                                <span class="bg-amber-200 text-amber-800 px-2.5 py-1 rounded-md text-[9px] font-black uppercase"><i class="fa-solid fa-triangle-exclamation"></i> Risiko Sedang / Kompetensi Tinggi</span>
+                                <h4 class="text-xs font-bold text-amber-950 mt-2">Pertimbangkan (Uji Integritas)</h4>
+                                <div id="matrix-med-high" class="flex flex-wrap gap-1 mt-2 text-[10px] text-slate-600 font-semibold"></div>
+                            </div>
+                        </div>
+
+                        <!-- Y-Axis Low Risk Row -->
+                        <div class="flex flex-col gap-2">
+                            <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl min-h-[140px]">
+                                <span class="bg-emerald-200 text-emerald-800 px-2.5 py-1 rounded-md text-[9px] font-black uppercase"><i class="fa-solid fa-shield"></i> Risiko Rendah / Kompetensi Rendah</span>
+                                <h4 class="text-xs font-bold text-emerald-950 mt-2">Butuh Pelatihan</h4>
+                                <div id="matrix-low-low" class="flex flex-wrap gap-1 mt-2 text-[10px] text-slate-600 font-semibold"></div>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl min-h-[140px]">
+                                <span class="bg-emerald-200 text-emerald-800 px-2.5 py-1 rounded-md text-[9px] font-black uppercase"><i class="fa-solid fa-shield"></i> Risiko Rendah / Kompetensi Sedang</span>
+                                <h4 class="text-xs font-bold text-emerald-950 mt-2">Rekomendasi Bersyarat</h4>
+                                <div id="matrix-low-med" class="flex flex-wrap gap-1 mt-2 text-[10px] text-slate-600 font-semibold"></div>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl min-h-[140px]">
+                                <span class="bg-emerald-200 text-emerald-800 px-2.5 py-1 rounded-md text-[9px] font-black uppercase"><i class="fa-solid fa-shield"></i> Risiko Rendah / Kompetensi Tinggi</span>
+                                <h4 class="text-xs font-bold text-emerald-950 mt-2">Bintang Unggul (Direkomendasikan)</h4>
+                                <div id="matrix-low-high" class="flex flex-wrap gap-1 mt-2 text-[10px] text-slate-600 font-semibold"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gemini Live AI HR Consultation Board -->
+                <div class="bg-gradient-to-br from-herbal-900 to-herbal-950 text-white p-6 rounded-3xl shadow-lg flex flex-col gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-rempah-500 rounded-xl flex items-center justify-center text-lg shadow-md">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-serif font-bold text-lg text-rempah-300">Asisten Konsultan HRD Pintar (Gemini Live AI)</h3>
+                            <p class="text-xs text-herbal-200">Gunakan kecerdasan buatan untuk menguji kelayakan seluruh kandidat berdasarkan tren komprehensif global.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-herbal-950/60 p-4 rounded-2xl border border-herbal-800/80 min-h-[120px] text-xs leading-relaxed max-h-64 overflow-y-auto custom-scrollbar" id="ai-global-response">
+                        <p class="text-gray-400 italic">Klik tombol di bawah ini untuk memulai audit kecerdasan buatan terhadap seluruh database pelamar Anda...</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button id="btn-generate-ai-audit" class="bg-rempah-600 hover:bg-rempah-500 text-white font-bold text-xs py-3 px-6 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-robot"></i> Jalankan Analisis Keputusan AI Global
+                        </button>
+                        <div class="flex-grow flex gap-2">
+                            <input type="text" id="ai-custom-query" class="flex-grow bg-herbal-900/80 border border-herbal-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-rempah-500 placeholder:text-herbal-400" placeholder="Tanyakan hal spesifik tentang pelamar Anda...">
+                            <button id="btn-send-custom-ai" class="bg-herbal-800 hover:bg-herbal-700 text-white font-bold text-xs px-5 rounded-xl transition-all flex items-center justify-center"><i class="fa-solid fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtering and Search Bar -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row flex-wrap gap-4 items-center justify-between">
+                    <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Filter Tanggal:</span>
+                        <select id="filter-day" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-herbal-500"></select>
+                        <select id="filter-month" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-herbal-500">
+                            <option value="">Semua Bulan</option>
+                            <option value="0">Januari</option>
+                            <option value="1">Februari</option>
+                            <option value="2">Maret</option>
+                            <option value="3">April</option>
+                            <option value="4">Mei</option>
+                            <option value="5">Juni</option>
+                            <option value="6">Juli</option>
+                            <option value="7">Agustus</option>
+                            <option value="8">September</option>
+                            <option value="9">Oktober</option>
+                            <option value="10">November</option>
+                            <option value="11">Desember</option>
+                        </select>
+                        <select id="filter-year" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-herbal-500"></select>
+                    </div>
+
+                    <div class="relative w-full md:w-80">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        </span>
+                        <input type="text" id="search-candidate" class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-herbal-500 text-xs font-medium" placeholder="Cari nama atau nomor telepon...">
+                    </div>
+                </div>
+
+                <!-- Candidates Database Table -->
+                <div class="bg-white rounded-3xl shadow-md border border-slate-100 overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                        <h3 class="font-serif font-bold text-lg text-slate-800">Tabel Kelulusan, Risiko Perilaku & Matriks Evaluasi AI (Urutan Tertinggi)</h3>
+                        <span class="text-xs bg-slate-200 text-slate-700 px-3 py-1 rounded-full font-bold uppercase tracking-wider" id="candidate-count-badge">0 Terdaftar</span>
+                    </div>
+
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-100 text-slate-400 text-[10px] font-bold uppercase tracking-wider bg-slate-50/50">
+                                    <th class="py-4 px-6">Pelamar</th>
+                                    <th class="py-4 px-6 text-center">Posisi</th>
+                                    <th class="py-4 px-6 text-center">IQ/EQ/SQ</th>
+                                    <th class="py-4 px-6 text-center">Profil DISC</th>
+                                    <th class="py-4 px-6 text-center">Skrining Judi & Pinjol</th>
+                                    <th class="py-4 px-6 text-center">Skrining Kriminal & Radikal</th>
+                                    <th class="py-4 px-6 text-center">Teknis / Psikotes</th>
+                                    <th class="py-4 px-6 text-center">Kesesuaian Karir</th>
+                                    <th class="py-4 px-6 text-center">Keputusan AI Perekrut</th>
+                                    <th class="py-4 px-6 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="candidate-table-body" class="divide-y divide-slate-100 text-xs font-medium">
+                                <tr>
+                                    <td colspan="10" class="text-center py-8 text-slate-400">Belum ada data pelamar.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: QUESTION BANK MANAGEMENT (CRUD) -->
+            <div id="tab-questions" class="tab-content hidden flex flex-col gap-6">
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div>
+                        <h3 class="font-serif font-bold text-xl text-slate-800">Manajemen Bank Soal Ujian</h3>
+                        <p class="text-xs text-slate-500 mt-1">Ubah atau tambahkan soal kustom. Setiap sub-kategori minimal memuat 100 soal unik secara prosedural.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="btn-add-question" class="bg-herbal-850 hover:bg-herbal-800 text-white font-bold text-xs py-2.5 px-4 rounded-xl transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Tambah Soal Kustom
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-slate-100 overflow-hidden">
+                    <div class="p-4 bg-slate-50/55 border-b border-slate-100 flex items-center gap-3">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Filter Sub-Uji:</span>
+                        <select id="filter-question-cat" class="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none">
+                            <option value="ALL">Semua Kategori</option>
+                            <option value="IQ">IQ</option>
+                            <option value="EQ">EQ</option>
+                            <option value="SQ">SQ</option>
+                            <option value="DISC">DISC</option>
+                            <option value="Teknis">Teknis</option>
+                            <option value="Psikotes">Psikotes</option>
+                            <option value="Screening">Skrining Risiko</option>
+                        </select>
+                    </div>
+
+                    <div class="overflow-y-auto max-h-[500px] custom-scrollbar">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-100 text-slate-400 font-bold uppercase bg-slate-50/50">
+                                    <th class="py-3 px-4">ID Soal</th>
+                                    <th class="py-3 px-4">Kategori</th>
+                                    <th class="py-3 px-4">Pertanyaan</th>
+                                    <th class="py-3 px-4">Pilihan Jawaban</th>
+                                    <th class="py-3 px-4 text-center">Jawaban Benar</th>
+                                    <th class="py-3 px-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="questions-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: ROLES & EDUCATIONS SYSTEM EDIT -->
+            <div id="tab-roles-educations" class="tab-content hidden grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Manage Roles / Positions -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col gap-4">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h4 class="font-serif font-bold text-lg text-slate-800">Manajemen Posisi Jabatan</h4>
+                        <p class="text-xs text-slate-500">Tambahkan atau hapus posisi karir yang diujikan dalam sistem.</p>
+                    </div>
+                    
+                    <form id="form-add-role" class="flex gap-2">
+                        <input type="text" id="new-role-input" required class="flex-grow bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs focus:outline-none focus:border-herbal-500" placeholder="Ketik posisi baru...">
+                        <button type="submit" class="bg-herbal-800 hover:bg-herbal-750 text-white font-bold text-xs px-4 rounded-xl transition-all">Tambah</button>
+                    </form>
+
+                    <ul id="roles-list-container" class="divide-y divide-slate-100 max-h-60 overflow-y-auto custom-scrollbar"></ul>
+                </div>
+
+                <!-- Manage Educations -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col gap-4">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h4 class="font-serif font-bold text-lg text-slate-800">Syarat Jenjang Pendidikan</h4>
+                        <p class="text-xs text-slate-500">Kelola jenjang pendidikan terakhir pilihan pelamar.</p>
+                    </div>
+
+                    <form id="form-add-education" class="flex gap-2">
+                        <input type="text" id="new-edu-input" required class="flex-grow bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs focus:outline-none focus:border-herbal-500" placeholder="Jenjang pendidikan baru...">
+                        <button type="submit" class="bg-herbal-800 hover:bg-herbal-750 text-white font-bold text-xs px-4 rounded-xl transition-all">Tambah</button>
+                    </form>
+
+                    <ul id="educations-list-container" class="divide-y divide-slate-100 max-h-60 overflow-y-auto custom-scrollbar"></ul>
+                </div>
+            </div>
+
+            <!-- TAB 4: COMPREHENSIVE CONNECTION DOCUMENTATION GUIDE -->
+            <div id="tab-documentation" class="tab-content hidden flex flex-col gap-6 text-xs text-slate-700 leading-relaxed max-w-4xl mx-auto bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
+                <div class="border-b border-slate-100 pb-4 mb-4">
+                    <h3 class="font-serif font-bold text-2xl text-herbal-900">Panduan Sinkronisasi 3 Jalur</h3>
+                    <p class="text-slate-500 text-xs mt-1">Ikuti panduan berikut untuk menghubungkan sistem ini ke server Firebase, Google Sheets, dan Fonnte WhatsApp Gateway Anda secara mandiri.</p>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Firebase Guide -->
+                    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                        <h4 class="font-serif font-bold text-sm text-slate-900 mb-2 flex items-center gap-2">
+                            <span class="w-6 h-6 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center text-xs font-bold">1</span>
+                            Koneksi Cloud Firebase (Firestore)
+                        </h4>
+                        <p class="mb-3">Simulasi database cloud menggunakan Firebase SDK Firestore. Anda dapat membuat database gratis di konsol Firebase:</p>
+                        <ol class="list-decimal pl-4 space-y-1.5 mb-3">
+                            <li>Buka <a href="https://console.firebase.google.com" target="_blank" class="text-blue-600 font-bold underline">Firebase Console</a>, buat project baru bernama "MRI Assessment".</li>
+                            <li>Klik menu **Firestore Database** di sidebar kiri, lalu buat database dalam **Test Mode** (supaya dapat di-read/write tanpa auth ketat sementara waktu).</li>
+                            <li>Daftarkan Web App di dalam projek Anda dan salin kode konfigurasi JSON-nya.</li>
+                            <li>Masukkan konfigurasi tersebut pada variabel penampung di dalam kode HTML ini (`__firebase_config`) atau via panel API setelan dashboard.</li>
+                        </ol>
+                    </div>
+
+                    <!-- Google Sheets Guide -->
+                    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                        <h4 class="font-serif font-bold text-sm text-slate-900 mb-2 flex items-center gap-2">
+                            <span class="w-6 h-6 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-xs font-bold">2</span>
+                            Sinkronisasi Otomatis Google Sheets (Apps Script Webhook)
+                        </h4>
+                        <p class="mb-2">Gunakan Google Apps Script untuk menerima kiriman data JSON ujian dari sistem ini dan langsung menyuntikkannya ke tabel Google Sheet:</p>
+                        <ol class="list-decimal pl-4 space-y-1.5 mb-4">
+                            <li>Buat dokumen spreadsheet baru di Google Drive Anda.</li>
+                            <li>Buka menu **Ekstensi > Apps Script**.</li>
+                            <li>Hapus seluruh kode yang ada dan gantikan dengan skrip Apps Script berikut:</li>
+                        </ol>
+                        <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-[10px] overflow-x-auto select-all max-h-48 custom-scrollbar">
+function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var data = JSON.parse(e.postData.contents);
+    
+    // Header setup on empty sheet
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(["ID", "Nama", "No WA", "Target Posisi", "Pendidikan", "Usia", "IQ", "EQ", "SQ", "DISC", "Teknis", "Psikotes", "Kesesuaian %", "Waktu Selesai"]);
+    }
+    
+    sheet.appendRow([
+      data.id,
+      data.candidate.name,
+      "'" + data.candidate.phone,
+      data.candidate.role,
+      data.candidate.education,
+      data.candidate.age,
+      data.scores.iq,
+      data.scores.eq,
+      data.scores.sq,
+      data.scores.dominantDISC,
+      data.scores.teknis,
+      data.scores.psikotes,
+      data.scores.matchScore + "%",
+      data.submittedAt
+    ]);
+    
+    return ContentService.createTextOutput(JSON.stringify({status: "success"})).setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService.createTextOutput(JSON.stringify({status: "error", message: err.toString()})).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+                        </pre>
+                        <ol class="list-decimal pl-4 space-y-1.5 mt-4">
+                            <li>Klik tombol **Terapkan (Deploy) > Penerapan Baru**.</li>
+                            <li>Pilih jenis penerapan: **Aplikasi Web (Web App)**. Atur akses pengisi menjadi: **Siapa saja (Anyone)** (agar web ujian dapat mengirim data tanpa login akun Google).</li>
+                            <li>Salin URL Web App yang dihasilkan lalu tempelkan di kolom **Webhook Google Sheets** pada menu setelan API dashboard admin ini.</li>
+                        </ol>
+                    </div>
+
+                    <!-- Fonnte WA Guide -->
+                    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                        <h4 class="font-serif font-bold text-sm text-slate-900 mb-2 flex items-center gap-2">
+                            <span class="w-6 h-6 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xs font-bold">3</span>
+                            Pengiriman Notifikasi WhatsApp (Fonnte Gateway API)
+                        </h4>
+                        <p class="mb-3">Fonnte adalah API pengiriman pesan WhatsApp cepat. Ikuti langkah di bawah ini:</p>
+                        <ol class="list-decimal pl-4 space-y-1.5">
+                            <li>Daftar akun di <a href="https://fonnte.com" target="_blank" class="text-blue-600 font-bold underline">Fonnte.com</a> dan hubungkan perangkat nomor WhatsApp Anda.</li>
+                            <li>Salin **Token API** yang terletak di dashboard profil Fonnte Anda.</li>
+                            <li>Buka setelan API di aplikasi ini, tempelkan Token Fonnte dan isi nomor WhatsApp Admin penerima laporan harian.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal: Question Editor Modal (Add/Edit) -->
+    <div id="modal-question-editor" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl p-6 md:p-8 flex flex-col max-h-[90vh]">
+            <h3 id="modal-question-title" class="font-serif font-black text-xl text-herbal-900 mb-4">Tambah/Ubah Soal Ujian</h3>
+            
+            <form id="form-question-editor" class="space-y-4 overflow-y-auto pr-2 custom-scrollbar flex-grow">
+                <input type="hidden" id="edit-q-index">
+                <input type="hidden" id="edit-q-id">
+                
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Kategori Sub-Uji</label>
+                    <select id="edit-q-category" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-herbal-500">
+                        <option value="IQ">IQ (Logika Kognitif)</option>
+                        <option value="EQ">EQ (Kecerdasan Emosional)</option>
+                        <option value="SQ">SQ (Kecerdasan Spiritual)</option>
+                        <option value="DISC">DISC (Gaya Karakter)</option>
+                        <option value="Teknis">Teknis (Keahlian Jabatan)</option>
+                        <option value="Psikotes">Psikotes (Sikap Mental)</option>
+                        <option value="Screening">Skrining Risiko Perilaku</option>
+                    </select>
+                </div>
+
+                <div id="wrapper-q-role" class="hidden">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Spesifik Jabatan (Jika Kategori Teknis)</label>
+                    <select id="edit-q-role" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-herbal-500"></select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Pertanyaan</label>
+                    <textarea id="edit-q-text" required rows="3" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-herbal-500" placeholder="Tulis kalimat pertanyaan..."></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Opsi A</label>
+                        <input type="text" id="edit-q-optA" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-herbal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Opsi B</label>
+                        <input type="text" id="edit-q-optB" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-herbal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Opsi C</label>
+                        <input type="text" id="edit-q-optC" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-herbal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Opsi D</label>
+                        <input type="text" id="edit-q-optD" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-herbal-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Jawaban yang Benar</label>
+                    <select id="edit-q-correct" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-herbal-500">
+                        <option value="A">Opsi A</option>
+                        <option value="B">Opsi B</option>
+                        <option value="C">Opsi C</option>
+                        <option value="D">Opsi D</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-3 pt-3 border-t border-slate-100">
+                    <button type="button" id="btn-close-q-modal" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-750 font-bold py-2.5 rounded-xl text-xs transition-all">Batal</button>
+                    <button type="submit" class="flex-grow bg-herbal-850 hover:bg-herbal-800 text-white font-bold py-2.5 rounded-xl text-xs transition-all shadow-md">Simpan Soal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Setelan API Drawer Modal -->
+    <div id="modal-settings" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 md:p-8 max-w-lg w-full shadow-2xl">
+            <h3 class="font-serif font-black text-xl text-herbal-900 mb-2">Konfigurasi Endpoint & API</h3>
+            <p class="text-xs text-slate-500 mb-6">Sesuaikan tautan webhook Google Sheet dan Token Fonnte untuk integrasi pengiriman data secara berkala.</p>
+            
+            <div class="space-y-4 mb-6">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Webhook URL Google Sheets</label>
+                    <input type="text" id="cfg-sheet-url" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:border-herbal-500" placeholder="https://script.google.com/macros/s/.../exec">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Fonnte API Token (WhatsApp)</label>
+                    <input type="text" id="cfg-fonnte-token" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:border-herbal-500" placeholder="Token API Fonnte Anda">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">No. Admin Penerima Laporan</label>
+                    <input type="text" id="cfg-admin-phone" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-herbal-500" placeholder="08XXXXXXXXXX">
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button id="btn-close-settings" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-750 font-bold py-2.5 rounded-xl text-xs transition-all">Tutup</button>
+                <button id="btn-save-settings" class="flex-1 bg-herbal-850 hover:bg-herbal-800 text-white font-bold py-2.5 rounded-xl text-xs transition-all shadow-md">Simpan Konfigurasi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Analysis Report Modal -->
+    <div id="modal-report" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl p-6 md:p-8 relative max-h-[90vh] flex flex-col">
+            <div class="flex justify-between items-center pb-4 border-b border-slate-100">
+                <h3 class="font-serif font-black text-2xl text-herbal-900">Analisa Mendalam Hasil Seleksi</h3>
+                <button id="btn-close-report" class="text-slate-400 hover:text-slate-600 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div id="report-content" class="flex-grow overflow-y-auto custom-scrollbar my-6 pr-2 space-y-8 text-slate-800 text-sm"></div>
+
+            <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                <button id="btn-close-report-footer" class="bg-slate-100 hover:bg-slate-200 text-slate-750 font-bold py-2.5 px-6 rounded-xl transition-all">Tutup</button>
+                <button id="btn-print-pdf" class="bg-rempah-600 hover:bg-rempah-500 text-white font-bold py-2.5 px-6 rounded-xl transition-all flex items-center gap-2 shadow-md">
+                    <i class="fa-solid fa-file-pdf"></i> Unduh Hasil (PDF)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic Script Block -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, onSnapshot, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ================= LIVE DATABASE CREDENTIALS INITIALIZATION =================
+        const liveFirebaseConfig = {
+            apiKey: "AIzaSyA7MZvsqASjnsPoZrSK10Smrx77-PRsu0g",
+            authDomain: "seleksipegawaimri.firebaseapp.com",
+            projectId: "seleksipegawaimri",
+            storageBucket: "seleksipegawaimri.firebasestorage.app",
+            messagingSenderId: "136908519472",
+            appId: "1:136908519472:web:bddcede716f5914de695f5",
+            measurementId: "G-DW25PNE6RS"
+        };
+
+        const liveSheetUrl = "https://script.google.com/macros/s/AKfycbx1R-0hTCT7rWwPoPHgCZaBiKYULIqzVf71LdFWa3WF5TuxvxyB5acqVo_uLWaUF5fI/exec";
+        const liveFonnteToken = "yCU2ouxjsuPhKHQhHXY1";
+
+        // STATE & VARIABLES
+        let db = null;
+        let auth = null;
+        let isFirebaseConnected = false;
+
+        // Dynamic Setup lists
+        let allowedRoles = JSON.parse(localStorage.getItem('mri_roles')) || ["Acaraki", "Kasir", "Kapten"];
+        let allowedEducations = JSON.parse(localStorage.getItem('mri_educations')) || ["SMA/SMK", "D3", "S1/S2", "Lainnya"];
+
+        const appConfig = {
+            sheetUrl: localStorage.getItem('cfg_sheet_url') || liveSheetUrl,
+            fonnteToken: localStorage.getItem('cfg_fonnte_token') || liveFonnteToken,
+            adminPhone: localStorage.getItem('cfg_admin_phone') || '08123456789'
+        };
+
+        function createProceduralQuestion(qText, category, rawOptions, correctText, role = null, riskType = null) {
+            const keys = ['A', 'B', 'C', 'D'];
+            const rawArray = Object.values(rawOptions);
+            const shuffledValues = rawArray.sort(() => Math.random() - 0.5);
+            
+            const options = {};
+            let correctKey = 'A';
+            
+            keys.forEach((key, idx) => {
+                options[key] = shuffledValues[idx];
+                if (shuffledValues[idx] === correctText) {
+                    correctKey = key;
+                }
+            });
+            
+            const q = {
+                id: `GEN_${category}_${Math.random().toString(36).substr(2, 9)}`,
+                category: category,
+                text: qText,
+                options: options,
+                correct: correctKey
+            };
+            if (role) q.role = role;
+            if (riskType) q.riskType = riskType;
+            return q;
+        }
+
+        function generateProceduralQuestionBank() {
+            let list = [];
+
+            const herbs = ["Jahe Merah", "Kunyit Asam", "Temulawak", "Kencur", "Kayu Manis", "Sambiloto", "Daun Kelor", "Kapulaga", "Cengkeh", "Adas"];
+            const staffNames = ["Budi", "Siti", "Andi", "Dewi", "Rian", "Eka", "Putra", "Amalia", "Hendra", "Fitri"];
+            const cities = ["Jakarta", "Bandung", "Surabaya", "Yogyakarta", "Medan", "Makassar", "Bali", "Semarang"];
+            const currencies = [15000, 20000, 25000, 35000, 45000, 50000, 75000, 100000];
+
+            // 1. IQ (Logika Kognitif) - 150 questions
+            for (let i = 1; i <= 150; i++) {
+                const herbA = herbs[i % herbs.length];
+                const name = staffNames[i % staffNames.length];
+                const city = cities[i % cities.length];
+                
+                let qText = "";
+                let rawOptions = {};
+                let correctText = "";
+
+                if (i % 3 === 1) {
+                    qText = `[Analisa Logika Verbal #${i}] Di outlet PT MRI cabang ${city}, semua minuman yang mengandung ${herbA} berkhasiat menghangatkan tubuh. Sebagian minuman yang berkhasiat menghangatkan tubuh disukai oleh pelanggan lanjut usia. Manakah kesimpulan yang mutlak benar?`;
+                    correctText = `Ada sebagian minuman mengandung ${herbA} yang disukai oleh pelanggan lanjut usia.`;
+                    rawOptions = {
+                        A: `Sebagian minuman berkhasiat menghangatkan tubuh di outlet ${city} tidak mengandung ${herbA}.`,
+                        B: correctText,
+                        C: `Semua pelanggan lanjut usia di ${city} menyukai produk yang mengandung ${herbA}.`,
+                        D: `Minuman yang tidak mengandung ${herbA} tidak mungkin disukai oleh pelanggan lanjut usia.`
+                    };
+                } else if (i % 3 === 2) {
+                    const basePrice = currencies[i % currencies.length];
+                    const disc = (i * 5) % 20 + 10;
+                    const tax = 10;
+                    const finalEstimate = Math.round((basePrice * (1 - disc/100)) * (1 + tax/100));
+                    qText = `[Studi Kasus Keuangan #${i}] Outlet ${city} mencatat harga dasar menu ${herbA} spesial adalah Rp ${basePrice.toLocaleString('id-ID')}. Manajemen menerapkan potongan musiman ${disc}% menjelang akhir pekan, diikuti dengan pajak PB1 sebesar ${tax}%. Berapakah total pengeluaran bersih pelanggan?`;
+                    correctText = `Rp ${finalEstimate.toLocaleString('id-ID')}`;
+                    rawOptions = {
+                        A: `Rp ${(finalEstimate - 1200).toLocaleString('id-ID')}`,
+                        B: correctText,
+                        C: `Rp ${(finalEstimate + 1500).toLocaleString('id-ID')}`,
+                        D: `Rp ${(basePrice * (1 - disc/100)).toLocaleString('id-ID')}`
+                    };
+                } else {
+                    const count1 = (i * 3) % 15 + 5;
+                    const count2 = count1 * 2;
+                    const count3 = count2 * 2;
+                    qText = `[Penalaran Abstrak Pola #${i}] Perhatikan urutan susunan penyimpanan wadah simplisia di rak: Rak A berisi ${count1} wadah, Rak B berisi ${count2} wadah, Rak C berisi ${count3} wadah. Jika pola penataan ini berlanjut secara eksponensial, berapakah wadah yang wajib disiapkan pada Rak E?`;
+                    correctText = `${count3 * 4} wadah`;
+                    rawOptions = {
+                        A: `${count3 * 2} wadah`,
+                        B: correctText,
+                        C: `${count3 * 8} wadah`,
+                        D: `${count3 + 15} wadah`
+                    };
+                }
+
+                list.push(createProceduralQuestion(qText, 'IQ', rawOptions, correctText));
+            }
+
+            // 2. EQ - 120 questions
+            for (let i = 1; i <= 120; i++) {
+                const nameA = staffNames[i % staffNames.length];
+                const herb = herbs[i % herbs.length];
+                const city = cities[i % cities.length];
+
+                let qText = "";
+                let rawOptions = {};
+                let correctText = "";
+
+                if (i % 2 === 1) {
+                    qText = `[Situational Judgment #${i}] Di tengah kesibukan operasional outlet ${city}, rekan kerja Anda (${nameA}) secara tidak sengaja menumpahkan 5 Liter ekstrak ${herb} konsentrat tinggi yang baru saja Anda rebus selama 3 jam. Tindakan emosional pertama yang paling profesional dari Anda adalah...`;
+                    correctText = `Segera meredam kekesalan personal, mengutamakan keselamatan area lantai kerja agar tidak licin, berkolaborasi dengan ${nameA} membersihkannya, dan berkoordinasi cepat mengenai pasokan herba cadangan.`;
+                    rawOptions = {
+                        A: correctText,
+                        B: `Menegur ${nameA} secara keras di depan pengunjung agar dia mengerti nilai waktu pengerjaan herba tersebut.`,
+                        C: `Melaporkan insiden kecerobohan tersebut ke grup pengawas wilayah agar ${nameA} mendapatkan surat peringatan tertulis secepatnya.`,
+                        D: `Memilih meninggalkan stasiun kerja sementara waktu untuk mendinginkan emosi diri tanpa membantu proses pembersihan.`
+                    };
+                } else {
+                    qText = `[Manajemen Umpan Balik Kritis #${i}] Supervisor mengkritik metode pelayanan Anda di depan rekan kerja lainnya karena dianggap terlalu lambat saat melayani rombongan pembeli produk ${herb}. Cara paling matang untuk menyikapinya adalah...`;
+                    correctText = `Menerima kritik tersebut secara terbuka, meminta maaf atas keterbatasan, lalu berdiskusi personal setelah jam operasional mengenai taktik mempercepat alur kerja.`;
+                    rawOptions = {
+                        A: correctText,
+                        B: `Membela diri secara langsung di tempat kejadian dengan menjelaskan alasan teknis bahwa herba seduh memang membutuhkan ketelitian tinggi.`,
+                        C: `Mengabaikan masukan tersebut karena Anda yakin kualitas penyajian jauh lebih penting dibanding kecepatan yang tergesa-gesa.`,
+                        D: `Mengurangi interaksi kerja dengan supervisor tersebut karena merasa kredibilitas kerja Anda dirusak secara tidak adil.`
+                    };
+                }
+
+                list.push(createProceduralQuestion(qText, 'EQ', rawOptions, correctText));
+            }
+
+            // 3. SQ - 120 questions
+            for (let i = 1; i <= 120; i++) {
+                const herb = herbs[i % herbs.length];
+                const city = cities[i % cities.length];
+                const moneyAmt = (i * 10000) + 50000;
+
+                let qText = "";
+                let rawOptions = {};
+                let correctText = "";
+
+                if (i % 2 === 1) {
+                    qText = `[Integritas Nilai Etis #${i}] Saat melakukan penutupan pembukuan laci kasir harian di cabang ${city}, Anda mendapati kelebihan dana fisik sebesar Rp ${moneyAmt.toLocaleString('id-ID')} yang tidak terdata di sistem transaksi manapun. Tindakan yang mencerminkan kecerdasan spiritual tinggi adalah...`;
+                    correctText = `Melaporkan dan menyerahkan kelebihan dana tersebut secara utuh kepada pimpinan atau manajer keuangan untuk diaudit secara transparan.`;
+                    rawOptions = {
+                        A: correctText,
+                        B: `Memasukkan kelebihan dana tersebut ke dalam dompet pribadi Anda sebagai bonus loyalitas atas kerja keras harian.`,
+                        C: `Mendiamkan dana tersebut di dalam laci kasir tanpa melaporkannya, berasumsi akan digunakan untuk menutupi minus kasir di kemudian hari.`,
+                        D: `Membagi dana kelebihan tersebut kepada rekan kerja operasional shift malam untuk membeli makanan tambahan.`
+                    };
+                } else {
+                    qText = `[Tanggung Jawab Mutu Produk #${i}] Pihak penyalur bahan baku mengirimkan pasokan herba ${herb} dengan tingkat kemurnian dan kesegaran yang sedikit di bawah standar operasional PT MRI, namun sangat sulit dideteksi secara visual oleh pembeli awam. Nilai moral profesional Anda menuntut Anda untuk...`;
+                    correctText = `Menolak tegas bahan baku tersebut, membuat laporan ketidaksesuaian mutu ke pihak gudang pusat, demi menjaga konsistensi kesehatan khasiat konsumen.`;
+                    rawOptions = {
+                        A: correctText,
+                        B: `Tetap memproses herba tersebut menjadi minuman herbal demi menjaga ketersediaan stok penjualan harian dan kelancaran omset outlet.`,
+                        C: `Mencampurkankan herba berkualitas rendah tersebut dengan herba sisa kemarin agar rasa langu dan hambar tidak terlalu terasa.`,
+                        D: `Memproses herba tersebut lalu menjualnya dengan potongan harga kecil tanpa memberi tahu pelanggan mengenai kondisinya.`
+                    };
+                }
+
+                list.push(createProceduralQuestion(qText, 'SQ', rawOptions, correctText));
+            }
+
+            // 4. DISC - 100 questions
+            for (let i = 1; i <= 100; i++) {
+                const herb = herbs[i % herbs.length];
+                const city = cities[i % cities.length];
+
+                const qText = `[Karakter DISC #${i}] Ketika ditugaskan untuk memformulasikan strategi promosi menu baru ${herb} di outlet ${city}, bagaimanakah cara kerja yang paling menggambarkan kenyamanan natural Anda?`;
+                const correctText = `Langsung menetapkan target omset penjualan, menyusun rencana aksi cepat, serta mengambil kendali penuh eksekusi tim tanpa ragu-ragu (Tipe Dominance).`;
+                const rawOptions = {
+                    A: correctText,
+                    B: `Membangun antusiasme tim lewat diskusi kreatif, merancang kampanye interaktif yang ramah pelanggan, dan aktif berjejaring (Tipe Influence).`,
+                    C: `Menjaga keharmonisan pembagian tugas di dalam tim, berkolaborasi secara damai, mendukung keputusan bersama, serta loyal mendukung (Tipe Steadiness).`,
+                    D: `Menganalisis data pasar secara komprehensif, memeriksa standar regulasi, menyusun rincian anggaran terperinci, dan menghindari risiko (Tipe Compliance).`
+                };
+
+                list.push(createProceduralQuestion(qText, 'DISC', rawOptions, correctText));
+            }
+
+            // 5. Teknis - 150 questions (Acaraki, Kasir, Kapten)
+            // Acaraki
+            for (let i = 1; i <= 50; i++) {
+                const herb = herbs[i % herbs.length];
+                const qText = `[Spesifikasi Acaraki #${i}] Di dalam proses pengolahan bahan simplisia herbal, metode pengeringan ${herb} yang paling ideal untuk mempertahankan kandungan minyak atsiri yang peka terhadap panas tinggi adalah...`;
+                const correctText = `Diangin-anginkan di tempat terbuka yang teduh, terhindar dari paparan sinar matahari langsung, dengan sirkulasi udara optimal.`;
+                const rawOptions = {
+                    A: `Dikeringkan menggunakan oven gas bertekanan tinggi pada suhu di atas 105 derajat Celcius.`,
+                    B: correctText,
+                    C: `Dijemur langsung di bawah terik matahari tanpa penutup selama minimal 5 hari berturut-turnut.`,
+                    D: `Direndam di dalam air es sebelum dikeringkan menggunakan alat pres besi.`
+                };
+                list.push(createProceduralQuestion(qText, 'Teknis', rawOptions, correctText, 'Acaraki'));
+            }
+
+            // Kasir
+            for (let i = 1; i <= 50; i++) {
+                const name = staffNames[i % staffNames.length];
+                const qText = `[Teknis Kasir #${i}] Pelanggan (${name}) melakukan pembayaran digital QRIS sebesar Rp 150.000. Pada layar aplikasi POS status pembayaran dinyatakan 'Pending', namun saldo nasabah terbukti sudah terpotong. SOP penanganan yang benar adalah...`;
+                const correctText = `Meminta maaf dengan ramah, memverifikasi riwayat transaksi pada dasbor merchant penyedia jasa pembayaran, mencatat ID referensi transaksi, dan mengonfirmasi validitas tanpa meminta bayar ganda.`;
+                const rawOptions = {
+                    A: correctText,
+                    B: `Memaksa pelanggan untuk membayar ulang secara tunai di tempat dan menyarankan mereka mengurus pengembalian dana ke bank mereka.`,
+                    C: `Membiarkan pelanggan pergi membawa produk tanpa melakukan pencatatan manual apapun karena kasihan.`,
+                    D: `Membatalakan pesanan secara sepihak di sistem POS kasir dan meminta pelanggan membatalkan transaksinya.`
+                };
+                list.push(createProceduralQuestion(qText, 'Teknis', rawOptions, correctText, 'Kasir'));
+            }
+
+            // Kapten
+            for (let i = 1; i <= 50; i++) {
+                const qText = `[Manajemen Kapten #${i}] Terjadi selisih kurang (shortage) stok fisik bahan baku simplisia jahe merah sebanyak 10 kg pada akhir bulan di outlet Anda. Sebagai Store Captain, langkah investigasi awal Anda adalah...`;
+                const correctText = `Melakukan penelusuran menyeluruh pada kartu stok masuk-keluar, mencocokkan rekonsiliasi data POS harian, melakukan wawancara santai dengan tim shift, dan memperbaiki celah administrasi gudang.`;
+                const rawOptions = {
+                    A: correctText,
+                    B: `Langsung menuduh staf Acaraki paling junior melakukan pencurian dan melaporkannya ke HRD pusat.`,
+                    C: `Memotong gaji seluruh karyawan outlet secara merata pada bulan berjalan untuk menutupi kerugian.`,
+                    D: `Memanipulasi angka laporan fisik bulanan agar terlihat sinkron di mata pengawas wilayah.`
+                };
+                list.push(createProceduralQuestion(qText, 'Teknis', rawOptions, correctText, 'Kapten'));
+            }
+
+            // 6. Psikotes - 160 questions
+            for (let i = 1; i <= 160; i++) {
+                const city = cities[i % cities.length];
+
+                let qText = "";
+                let rawOptions = {};
+                let correctText = "";
+
+                if (i % 2 === 1) {
+                    qText = `[Ketahanan Tekanan Kerja #${i}] Ketika outlet ${city} sedang ramai antrean panjang hingga keluar pintu, mesin penggiling bahan herba mendadak rusak. Sikap mental terbaik yang mencerminkan kematangan psikologis Anda adalah...`;
+                    correctText = `Tetap tenang, membagi tugas pelayanan dengan rekan secara taktis, menyapa pelanggan dengan senyum ramah sembari menerangkan estimasi keterlambatan, dan mencari solusi penggilingan manual sementara.`;
+                    rawOptions = {
+                        A: correctText,
+                        B: `Menjadi panik dan berteriak kepada rekan kerja lain karena tekanan antrean pembeli.`,
+                        C: `Mematikan sistem POS kasir dan mengumumkan bahwa outlet tutup lebih awal karena kerusakan teknis.`,
+                        D: `Membiarkan antrean menumpuk tanpa memberikan penjelasan apa pun kepada pengunjung yang menunggu.`
+                    };
+                } else {
+                    qText = `[Orientasi Pertumbuhan Karir #${i}] Anda ditugaskan mempelajari SOP baru penyajian ramuan modern yang memiliki tingkat kerumitan teknik pengolahan sangat tinggi dan berbeda dari metode lama Anda. Bagaimana respon psikologis Anda?`;
+                    correctText = `Melihatnya sebagai kesempatan berharga untuk meningkatkan kompetensi diri, mempelajarinya dengan penuh fokus, dan berlatih giat hingga mahir.`;
+                    rawOptions = {
+                        A: correctText,
+                        B: `Mengeluh secara internal karena menganggap metode penyajian lama jauh lebih praktis dan efisien.`,
+                        C: `Berpura-pura menguasai teknik baru tersebut di depan supervisor namun tetap memakai cara lama saat bekerja sendirian.`,
+                        D: `Meminta dipindahkan ke divisi kerja lain yang memiliki tanggung jawab tugas lebih sederhana.`
+                    };
+                }
+
+                list.push(createProceduralQuestion(qText, 'Psikotes', rawOptions, correctText));
+            }
+
+            // 7. Screening Risiko Perilaku - 100 questions
+            for (let i = 1; i <= 100; i++) {
+                let qText = "";
+                let rawOptions = {};
+                let correctText = "";
+                let rType = "Pinjol";
+
+                if (i % 4 === 1) {
+                    rType = "Pinjol";
+                    qText = `[Skrining Risiko Keamanan - Pinjaman Online #${i}] Manakah pandangan personal Anda mengenai penggunaan aplikasi pinjaman dana instan online ilegal (pinjol) untuk keperluan pemenuhan kebutuhan gaya hidup konsumtif?`;
+                    correctText = `Sangat tidak mendukung, merupakan bentuk pengelolaan keuangan yang sangat berisiko merusak masa depan profesional, kedisiplinan kerja, dan stabilitas finansial.`;
+                    rawOptions = {
+                        A: correctText,
+                        B: `Dapat dimaklumi selama tidak mengganggu rekan kerja lainnya di kantor.`,
+                        C: `Solusi cepat yang bagus jika sedang membutuhkan dana tambahan tanpa jaminan rumit.`,
+                        D: `Dapat digunakan secara bebas asalkan pintar menghindar dari tagihan lapangan.`
+                    };
+                } else if (i % 4 === 2) {
+                    rType = "Judol";
+                    qText = `[Skrining Risiko Keamanan - Judi Online #${i}] Seorang rekan kerja menawarkan aplikasi permainan taruhan ketangkasan online (judi online/slot) dengan janji keuntungan uang instan yang menggiurkan saat jam istirahat kantor. Sikap Anda adalah...`;
+                    correctText = `Menolak secara tegas, memberikan edukasi mengenai bahaya kecanduan finansial judi, serta berkomitmen menjaga lingkungan kerja bersih dari aktivitas ilegal.`;
+                    rawOptions = {
+                        A: correctText,
+                        B: `Mencoba dengan nominal taruhan yang sangat kecil hanya sekadar untuk menghargai ajakan rekan kerja.`,
+                        C: `Mendiamkan aktivitas tersebut dan tidak ikut campur asalkan dia tidak memakai gawai kantor.`,
+                        D: `Menerima tawaran tersebut demi menambah penghasilan harian di luar gaji pokok.`
+                    };
+                } else if (i % 4 === 3) {
+                    rType = "Kriminal";
+                    qText = `[Skrining Risiko Keamanan - Kasus Hukum #${i}] Bagaimanakah sikap Anda apabila mengetahui terdapat kebiasaan dari oknum tim kerja Anda membawa pulang sisa bahan kemasan atau inventaris kecil milik perusahaan tanpa izin manajemen?`;
+                    correctText = `Meningkatkan kepatuhan secara sistematis, mengingatkan oknum tersebut secara persuasif tentang pentingnya kejujuran, dan melaporkannya secara objektif ke pimpinan jika pelanggaran tetap diulangi.`;
+                    rawOptions = {
+                        A: correctText,
+                        B: `Membiarkannya saja karena menganggap barang-barang tersebut bernilai kecil dan tidak merugikan kas besar outlet.`,
+                        C: `Ikut melakukan tindakan serupa karena menganggapnya sebagai hak kelayakan kompensasi kerja non-gaji.`,
+                        D: `Menggunakan informasi kelalaian rekan kerja tersebut sebagai alat tawar pribadi di dalam tim kerja.`
+                    };
+                } else {
+                    rType = "Radical";
+                    qText = `[Skrining Risiko Keamanan - Ormas/Ekstremis #${i}] Apabila ada sekelompok orang atau organisasi masyarakat tertentu mengajak Anda melakukan mogok kerja massal secara anarkis dan melakukan intimidasi fisik demi merusak fasilitas operasional perusahaan, sikap Anda adalah...`;
+                    correctText = `Menolak keras segala bentuk tindakan kekerasan, mengutamakan jalur musyawarah yang legal, serta berupaya melindungi keutuhan aset tempat Anda mencari nafkah.`;
+                    rawOptions = {
+                        A: correctText,
+                        B: `Mengikuti aksi tersebut secara pasif hanya demi solidaritas sesama kelompok daerah setempat.`,
+                        C: `Mendukung aksi sabotase jika dirasa keputusan manajemen perusahaan kurang berpihak pada kesejahteraan staf.`,
+                        D: `Memilih tidak masuk kerja tanpa kabar sama sekali agar terhindar dari tanggung jawab menjaga outlet.`
+                    };
+                }
+
+                list.push(createProceduralQuestion(qText, 'Screening', rawOptions, correctText, null, rType));
+            }
+
+            return list;
+        }
+
+        let questionBank = [];
+        function reloadQuestionBank() {
+            const procedural = generateProceduralQuestionBank();
+            const customs = JSON.parse(localStorage.getItem('mri_custom_questions')) || [];
+            
+            // Satukan kustom ke bank soal utama
+            const combined = [...customs];
+            const customIds = customs.map(q => q.id);
+            
+            procedural.forEach(p => {
+                if (!customIds.includes(p.id)) {
+                    combined.push(p);
+                }
+            });
+            
+            questionBank = combined;
+        }
+
+        // ================= CONFIRM MODAL REPLACEMENT SYSTEM =================
+        let activeConfirmCallback = null;
+        function showConfirm(title, message, onProceed) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            activeConfirmCallback = onProceed;
+        }
+
+        document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            activeConfirmCallback = null;
+        });
+
+        document.getElementById('btn-confirm-proceed').addEventListener('click', () => {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            if (typeof activeConfirmCallback === 'function') {
+                activeConfirmCallback();
+            }
+            activeConfirmCallback = null;
+        });
+
+        // ================= FIREBASE INITIALIZATION & SYNC =================
+        try {
+            const app = initializeApp(liveFirebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            // Jabat tangan otentikasi anonim untuk mengamankan pembacaan data
+            const authenticateSession = async () => {
+                await signInAnonymously(auth);
+            };
+
+            authenticateSession().then(() => {
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        setConnectionStatus('firebase', true);
+                        isFirebaseConnected = true;
+                        initRealTimeSync();
+                    } else {
+                        setConnectionStatus('firebase', false);
+                        isFirebaseConnected = false;
+                    }
+                });
+            }).catch(e => {
+                console.error("Firebase auth error:", e);
+                setConnectionStatus('firebase', false);
+            });
+        } catch (e) {
+            console.warn("Firebase Fallback: Using Local/In-Memory database mode.");
+            setConnectionStatus('firebase', false);
+        }
+
+        // ================= APP LOCAL STORAGE FALLBACKS =================
+        let allCandidatesList = JSON.parse(localStorage.getItem('mri_candidates_fallback')) || [];
+
+        // Dynamic Configuration Setup Options
+        function updateRolesAndEducationsUi() {
+            const roleSelect = document.getElementById('reg-role');
+            roleSelect.innerHTML = `<option value="" disabled selected>Pilih posisi...</option>`;
+            allowedRoles.forEach(r => {
+                const opt = document.createElement('option');
+                opt.value = r;
+                opt.textContent = `${r} (PT MRI)`;
+                roleSelect.appendChild(opt);
+            });
+
+            const qRoleSelect = document.getElementById('edit-q-role');
+            qRoleSelect.innerHTML = '';
+            allowedRoles.forEach(r => {
+                const opt = document.createElement('option');
+                opt.value = r;
+                opt.textContent = r;
+                qRoleSelect.appendChild(opt);
+            });
+
+            const eduSelect = document.getElementById('reg-education');
+            eduSelect.innerHTML = `<option value="" disabled selected>Pilih pendidikan terakhir...</option>`;
+            allowedEducations.forEach(e => {
+                const opt = document.createElement('option');
+                opt.value = e;
+                opt.textContent = e;
+                eduSelect.appendChild(opt);
+            });
+
+            const rolesListContainer = document.getElementById('roles-list-container');
+            rolesListContainer.innerHTML = '';
+            allowedRoles.forEach((r, idx) => {
+                const li = document.createElement('li');
+                li.className = "py-2 px-3 flex justify-between items-center text-xs font-semibold hover:bg-slate-50";
+                li.innerHTML = `
+                    <span class="text-slate-800">${r}</span>
+                    <button class="text-rose-500 hover:text-rose-700 font-bold delete-role-btn" data-index="${idx}"><i class="fa-solid fa-trash-can"></i></button>
+                `;
+                li.querySelector('.delete-role-btn').addEventListener('click', () => {
+                    showConfirm("Hapus Posisi", `Apakah Anda yakin ingin menghapus posisi "${r}"?`, () => {
+                        allowedRoles.splice(idx, 1);
+                        localStorage.setItem('mri_roles', JSON.stringify(allowedRoles));
+                        updateRolesAndEducationsUi();
+                        showToast("Posisi Dihapus", `Posisi ${r} sukses dihapus dari sistem.`, "success");
+                    });
+                });
+                rolesListContainer.appendChild(li);
+            });
+
+            const eduListContainer = document.getElementById('educations-list-container');
+            eduListContainer.innerHTML = '';
+            allowedEducations.forEach((edu, idx) => {
+                const li = document.createElement('li');
+                li.className = "py-2 px-3 flex justify-between items-center text-xs font-semibold hover:bg-slate-50";
+                li.innerHTML = `
+                    <span class="text-slate-800">${edu}</span>
+                    <button class="text-rose-500 hover:text-rose-700 font-bold delete-edu-btn" data-index="${idx}"><i class="fa-solid fa-trash-can"></i></button>
+                `;
+                li.querySelector('.delete-edu-btn').addEventListener('click', () => {
+                    showConfirm("Hapus Kualifikasi", `Apakah Anda yakin ingin menghapus jenjang pendidikan "${edu}"?`, () => {
+                        allowedEducations.splice(idx, 1);
+                        localStorage.setItem('mri_educations', JSON.stringify(allowedEducations));
+                        updateRolesAndEducationsUi();
+                        showToast("Syarat Dihapus", `Syarat kualifikasi ${edu} sukses dihapus.`, "success");
+                    });
+                });
+                eduListContainer.appendChild(li);
+            });
+        }
+
+        // CRUD Event Handlers
+        document.getElementById('form-add-role').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = document.getElementById('new-role-input').value.trim();
+            if (val && !allowedRoles.includes(val)) {
+                allowedRoles.push(val);
+                localStorage.setItem('mri_roles', JSON.stringify(allowedRoles));
+                updateRolesAndEducationsUi();
+                document.getElementById('new-role-input').value = '';
+                showToast("Posisi Ditambahkan", `Posisi ${val} kini aktif di sistem.`, "success");
+            }
+        });
+
+        document.getElementById('form-add-education').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = document.getElementById('new-edu-input').value.trim();
+            if (val && !allowedEducations.includes(val)) {
+                allowedEducations.push(val);
+                localStorage.setItem('mri_educations', JSON.stringify(allowedEducations));
+                updateRolesAndEducationsUi();
+                document.getElementById('new-edu-input').value = '';
+                showToast("Pendidikan Ditambahkan", `Kualifikasi ${val} sukses terdaftar.`, "success");
+            }
+        });
+
+        // ================= CONTROLLING ROUTING AND SESSIONS =================
+        let currentView = 'registration';
+        let candidateData = {};
+        let examAnswers = {};
+        let examTimer = null;
+        let timeRemaining = 7200; // 120 minutes
+        let currentQuestionIndex = 0;
+        let selectedQuestions = [];
+
+        function switchView(target) {
+            const views = {
+                'registration': document.getElementById('view-registration'),
+                'instructions': document.getElementById('view-instructions'),
+                'test': document.getElementById('view-test'),
+                'completed': document.getElementById('view-completed'),
+                'dashboard-auth': document.getElementById('view-dashboard-auth'),
+                'dashboard': document.getElementById('view-dashboard')
+            };
+
+            Object.keys(views).forEach(k => {
+                if (views[k]) {
+                    if (k === target) {
+                        views[k].classList.remove('hidden');
+                        views[k].classList.add('animate-fade-in');
+                    } else {
+                        views[k].classList.add('hidden');
+                    }
+                }
+            });
+            currentView = target;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showToast(title, message, type = 'success') {
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-slate-900',
+                info: 'bg-blue-600 text-white'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl shadow-xl flex items-start gap-3 transform transition-all translate-y-5 opacity-0 duration-350 ${colors[type]}`;
+            toast.innerHTML = `
+                <div class="mt-0.5"><i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-info'} text-lg"></i></div>
+                <div>
+                    <h5 class="font-bold text-xs uppercase tracking-wider">${title}</h5>
+                    <p class="text-xs opacity-95 mt-1 leading-relaxed">${message}</p>
+                </div>
+            `;
+            const container = document.getElementById('toast-container');
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-5', 'opacity-0');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-5', 'opacity-0');
+                setTimeout(() => toast.remove(), 400);
+            }, 5000);
+        }
+
+        function setConnectionStatus(type, isConnected) {
+            const el = document.getElementById(`${type}-status`);
+            const pin = document.getElementById(`${type}-ping-animate`);
+            if (el) {
+                if (isConnected) {
+                    el.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500";
+                    if (pin) pin.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
+                } else {
+                    el.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500";
+                    if (pin) pin.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75";
+                }
+            }
+        }
+
+        async function checkIntegrationsStatus() {
+            // 1. Google Sheets Reachability Probe
+            if (appConfig.sheetUrl) {
+                try {
+                    await fetch(appConfig.sheetUrl, { method: 'POST', mode: 'no-cors' });
+                    setConnectionStatus('sheet', true);
+                } catch (e) {
+                    setConnectionStatus('sheet', false);
+                }
+            } else {
+                setConnectionStatus('sheet', false);
+            }
+
+            // 2. Fonnte Official API Handshake Test
+            if (appConfig.fonnteToken) {
+                try {
+                    const res = await fetch('https://api.fonnte.com/device', {
+                        method: 'POST',
+                        headers: { 'Authorization': appConfig.fonnteToken }
+                    });
+                    const data = await res.json();
+                    if (data.status === true) {
+                        setConnectionStatus('wa', true);
+                    } else {
+                        setConnectionStatus('wa', false);
+                    }
+                } catch (e) {
+                    setConnectionStatus('wa', false);
+                }
+            } else {
+                setConnectionStatus('wa', false);
+            }
+        }
+
+        // Password Show/Hide Toggle
+        document.getElementById('btn-toggle-password').addEventListener('click', () => {
+            const input = document.getElementById('auth-password');
+            const icon = document.querySelector('#btn-toggle-password i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        });
+
+        // ================= PREPARE TEST & QUESTIONS ENGINE =================
+        document.getElementById('form-registration').addEventListener('submit', (e) => {
+            e.preventDefault();
+            candidateData = {
+                name: document.getElementById('reg-name').value.trim(),
+                phone: document.getElementById('reg-phone').value.trim(),
+                role: document.getElementById('reg-role').value,
+                age: parseInt(document.getElementById('reg-age').value),
+                education: document.getElementById('reg-education').value,
+                hobbies: document.getElementById('reg-hobbies').value.trim(),
+                tenure: document.getElementById('reg-tenure').value.trim(),
+                experience: document.getElementById('reg-experience').value.trim(),
+                ambitions: document.getElementById('reg-ambitions').value.trim(),
+                constraints: document.getElementById('reg-constraints').value.trim(),
+                date: new Date().toISOString()
+            };
+
+            buildExamQuestions();
+            switchView('instructions');
+            showToast("Pendaftaran Berhasil", `Selamat datang ${candidateData.name}, silakan pelajari aturan pengerjaan.`, "success");
+        });
+
+        function buildExamQuestions() {
+            const subcategories = ['IQ', 'EQ', 'SQ', 'DISC', 'Teknis', 'Psikotes', 'Screening'];
+            let examList = [];
+
+            subcategories.forEach(sub => {
+                let filtered = questionBank.filter(q => q.category === sub);
+                if (sub === 'Teknis') {
+                    // Hanya memuat soal teknis yang cocok dengan target posisi pendaftar
+                    filtered = filtered.filter(q => q.role === candidateData.role);
+                }
+                
+                // Acak urutan butir soal per kategori
+                const shuffled = filtered.sort(() => 0.5 - Math.random());
+                examList.push(...shuffled);
+            });
+
+            // Pastikan acakan akhir merata di lembar ujian
+            selectedQuestions = examList.sort(() => 0.5 - Math.random());
+        }
+
+        // ================= TIMER ENGINE =================
+        document.getElementById('btn-start-test').addEventListener('click', () => {
+            switchView('test');
+            startTimer();
+            renderQuestion();
+            renderCategoriesTracker();
+            renderQuickNavigation();
+            showToast("Ujian Dimulai", "Waktu Anda adalah 120 menit. Fokus & selamat berjuang!", "info");
+        });
+
+        function startTimer() {
+            timeRemaining = 7200; // 120 Minutes
+            const timerEl = document.getElementById('test-timer');
+            const progressEl = document.getElementById('timer-progress-bar');
+            
+            clearInterval(examTimer);
+            examTimer = setInterval(() => {
+                timeRemaining--;
+                
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                const percentage = (timeRemaining / 7200) * 100;
+                progressEl.style.width = `${percentage}%`;
+
+                if (timeRemaining === 300) {
+                    timerEl.classList.add('text-rose-600', 'animate-pulse');
+                    showToast("Sisa Waktu 5 Menit", "Mohon segera selesaikan dan kaji ulang lembar jawaban Anda.", "warning");
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(examTimer);
+                    autoSubmitTest();
+                }
+            }, 1000);
+        }
+
+        function renderQuestion() {
+            if (selectedQuestions.length === 0) return;
+            const q = selectedQuestions[currentQuestionIndex];
+            
+            document.getElementById('current-category-badge').textContent = `UJI ${q.category}`;
+            document.getElementById('current-question-count').textContent = `Soal ${currentQuestionIndex + 1} dari ${selectedQuestions.length}`;
+            document.getElementById('question-text').textContent = q.text;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            const opts = Object.entries(q.options);
+
+            opts.forEach(([key, value]) => {
+                const isSelected = examAnswers[q.id] === key;
+                
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-4 rounded-xl border transition-all flex items-center justify-between text-xs font-semibold ${
+                    isSelected 
+                    ? 'border-herbal-600 bg-herbal-100/30 text-herbal-950 font-bold ring-2 ring-herbal-500/20' 
+                    : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold ${
+                            isSelected ? 'bg-herbal-600 text-white' : 'bg-slate-100 text-slate-500'
+                        }">${key}</span>
+                        <span>${value}</span>
+                    </div>
+                    ${isSelected ? '<i class="fa-solid fa-circle-check text-herbal-600"></i>' : ''}
+                `;
+                
+                btn.addEventListener('click', () => {
+                    examAnswers[q.id] = key;
+                    renderQuestion();
+                    updateGlobalProgress();
+                    renderCategoriesTracker();
+                    
+                    // Otomatis pindah soal setelah 300ms penundaan visual
+                    setTimeout(() => {
+                        if (currentQuestionIndex < selectedQuestions.length - 1) {
+                            currentQuestionIndex++;
+                            renderQuestion();
+                        }
+                    }, 300);
+                });
+                container.appendChild(btn);
+            });
+
+            document.getElementById('btn-prev-question').disabled = currentQuestionIndex === 0;
+            
+            const btnNext = document.getElementById('btn-next-question');
+            const btnSubmit = document.getElementById('btn-submit-test');
+            
+            if (currentQuestionIndex === selectedQuestions.length - 1) {
+                btnNext.classList.add('hidden');
+                btnSubmit.classList.remove('hidden');
+            } else {
+                btnNext.classList.remove('hidden');
+                btnSubmit.classList.add('hidden');
+            }
+
+            renderQuickNavigation();
+        }
+
+        function updateGlobalProgress() {
+            const answeredCount = Object.keys(examAnswers).length;
+            const percentage = Math.round((answeredCount / selectedQuestions.length) * 100);
+            document.getElementById('global-progress-percent').textContent = `${percentage}% Selesai`;
+            document.getElementById('global-progress-bar').style.width = `${percentage}%`;
+        }
+
+        function renderCategoriesTracker() {
+            const categories = ['IQ', 'EQ', 'SQ', 'DISC', 'Teknis', 'Psikotes', 'Screening'];
+            const container = document.getElementById('categories-tracker-list');
+            container.innerHTML = '';
+
+            categories.forEach(cat => {
+                const total = selectedQuestions.filter(q => q.category === cat).length;
+                if (total === 0) return;
+                const answered = selectedQuestions.filter(q => q.category === cat && examAnswers[q.id]).length;
+                const percent = Math.round((answered / total) * 100);
+
+                const div = document.createElement('div');
+                div.className = "p-3 bg-slate-50 rounded-xl border border-slate-100";
+                div.innerHTML = `
+                    <div class="flex justify-between items-center text-xs mb-1">
+                        <span class="font-bold text-slate-700">${cat}</span>
+                        <span class="text-slate-500">${answered}/${total} Selesai</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                        <div class="bg-herbal-600 h-full transition-all duration-300" style="width: ${percent}%"></div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderQuickNavigation() {
+            const grid = document.getElementById('quick-navigation-grid');
+            grid.innerHTML = '';
+
+            selectedQuestions.forEach((q, index) => {
+                const isAnswered = examAnswers[q.id] !== undefined;
+                const isActive = currentQuestionIndex === index;
+
+                const btn = document.createElement('button');
+                btn.className = `w-8 h-8 rounded-lg font-bold text-xs flex items-center justify-center border transition-all ${
+                    isActive 
+                    ? 'bg-herbal-850 text-white border-herbal-850 ring-2 ring-herbal-200' 
+                    : isAnswered 
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' 
+                    : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'
+                }`;
+                btn.textContent = index + 1;
+                btn.addEventListener('click', () => {
+                    currentQuestionIndex = index;
+                    renderQuestion();
+                });
+                grid.appendChild(btn);
+            });
+        }
+
+        // Buttons Event Handlers
+        document.getElementById('btn-prev-question').addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        });
+
+        document.getElementById('btn-next-question').addEventListener('click', () => {
+            if (currentQuestionIndex < selectedQuestions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            }
+        });
+
+        // ================= AUTOMATION SINKRONISASI ASESMEN =================
+        document.getElementById('btn-submit-test').addEventListener('click', () => {
+            const totalUnanswered = selectedQuestions.length - Object.keys(examAnswers).length;
+            if (totalUnanswered > 0) {
+                showConfirm("Selesaikan Ujian", `Ada ${totalUnanswered} soal yang belum Anda selesaikan. Anda yakin ingin mengakhiri sekarang?`, () => {
+                    submitTestAndProcessResults();
+                });
+            } else {
+                showConfirm("Kirim Jawaban", "Anda yakin ingin mengakhiri sesi ujian dan mengirim seluruh lembar jawaban?", () => {
+                    submitTestAndProcessResults();
+                });
+            }
+        });
+
+        function autoSubmitTest() {
+            showToast("Waktu Selesai", "Batas waktu pengerjaan habis. Mengirim berkas laporan otomatis...", "warning");
+            submitTestAndProcessResults();
+        }
+
+        async function submitTestAndProcessResults() {
+            clearInterval(examTimer);
+            switchView('completed');
+
+            const scores = calculateDeepScores();
+            const submissionData = {
+                id: crypto.randomUUID(),
+                candidate: candidateData,
+                answers: examAnswers,
+                scores: scores,
+                submittedAt: new Date().toISOString()
+            };
+
+            // 1. Firebase Firestore Flat Sync
+            if (isFirebaseConnected && db) {
+                try {
+                    const docRef = doc(db, 'candidates', submissionData.id);
+                    await setDoc(docRef, submissionData);
+                    showToast("Cloud Sinkron", "Hasil jawaban otomatis terunggah ke Cloud Firebase PT MRI.", "success");
+                } catch (e) {
+                    console.error("Firebase sync error:", e);
+                }
+            } else {
+                allCandidatesList.push(submissionData);
+                localStorage.setItem('mri_candidates_fallback', JSON.stringify(allCandidatesList));
+            }
+
+            // 2. Google Sheets Sync
+            if (appConfig.sheetUrl) {
+                sendToGoogleSheets(submissionData);
+            }
+
+            // 3. WhatsApp Sync
+            if (appConfig.fonnteToken && appConfig.adminPhone) {
+                sendWhatsAppNotification(submissionData);
+            }
+
+            // Update DOM Completed Screen
+            document.getElementById('completed-name').textContent = candidateData.name;
+            document.getElementById('completed-phone').textContent = candidateData.phone;
+            document.getElementById('completed-role').textContent = candidateData.role;
+            document.getElementById('completed-time').textContent = new Date().toLocaleString('id-ID');
+        }
+
+        function calculateDeepScores() {
+            let scoreMap = { IQ: 0, EQ: 0, SQ: 0, Teknis: 0, Psikotes: 0 };
+            let maxMap = { IQ: 0, EQ: 0, SQ: 0, Teknis: 0, Psikotes: 0 };
+            let discCounts = { D: 0, I: 0, S: 0, C: 0 };
+
+            let riskScores = { Pinjol: 0, Judol: 0, Kriminal: 0, Radical: 0 };
+            let riskMax = { Pinjol: 0, Judol: 0, Kriminal: 0, Radical: 0 };
+
+            selectedQuestions.forEach(q => {
+                const answer = examAnswers[q.id];
+                const isCorrect = answer === q.correct;
+
+                if (q.category === 'DISC') {
+                    if (answer === 'A') discCounts.D++;
+                    else if (answer === 'B') discCounts.I++;
+                    else if (answer === 'C') discCounts.S++;
+                    else if (answer === 'D') discCounts.C++;
+                } else if (q.category === 'Screening') {
+                    let rType = "Pinjol";
+                    if (q.riskType === "Judol") rType = "Judol";
+                    else if (q.riskType === "Kriminal") rType = "Kriminal";
+                    else if (q.riskType === "Radical") rType = "Radical";
+
+                    riskMax[rType] += 10;
+                    if (!isCorrect && answer) {
+                        riskScores[rType] += 10;
+                    }
+                } else if (scoreMap[q.category] !== undefined) {
+                    maxMap[q.category] += 10;
+                    if (isCorrect) scoreMap[q.category] += 10;
+                }
+            });
+
+            const finalScores = {};
+            Object.keys(scoreMap).forEach(k => {
+                finalScores[k.toLowerCase()] = maxMap[k] > 0 ? Math.round((scoreMap[k] / maxMap[k]) * 100) : 0;
+            });
+
+            // Pemetaan Status RAG (Red, Amber, Green) untuk Screening Risiko
+            const finalRisk = {};
+            Object.keys(riskScores).forEach(r => {
+                const p = riskMax[r] > 0 ? Math.round((riskScores[r] / riskMax[r]) * 100) : 0;
+                finalRisk[r.toLowerCase()] = p >= 50 ? 'RED' : p >= 20 ? 'AMBER' : 'GREEN';
+            });
+
+            let dominantDISC = 'D';
+            let maxCount = -1;
+            Object.entries(discCounts).forEach(([key, val]) => {
+                if (val > maxCount) {
+                    maxCount = val;
+                    dominantDISC = key;
+                }
+            });
+
+            // Standardisasi SHRM Bobot Jabatan PT MRI
+            let matchScore = 0;
+            const s = finalScores;
+            if (candidateData.role === 'Acaraki') {
+                matchScore = Math.round((s.teknis * 0.45) + (s.sq * 0.25) + (s.eq * 0.15) + (s.iq * 0.15));
+            } else if (candidateData.role === 'Kasir') {
+                matchScore = Math.round((s.iq * 0.45) + (s.teknis * 0.35) + (s.eq * 0.1) + (s.sq * 0.1));
+            } else if (candidateData.role === 'Kapten') {
+                matchScore = Math.round((s.eq * 0.4) + (s.sq * 0.25) + (s.teknis * 0.2) + (s.iq * 0.15));
+            } else {
+                matchScore = Math.round((s.teknis * 0.3) + (s.iq * 0.3) + (s.eq * 0.2) + (s.sq * 0.2));
+            }
+
+            return {
+                iq: s.iq,
+                eq: s.eq,
+                sq: s.sq,
+                teknis: s.teknis,
+                psikotes: s.psikotes,
+                disc: discCounts,
+                dominantDISC: dominantDISC,
+                matchScore: matchScore,
+                risk: finalRisk
+            };
+        }
+
+        function sendToGoogleSheets(data) {
+            setConnectionStatus('sheet', true);
+            fetch(appConfig.sheetUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                showToast("Sheets Sukses", "Berhasil mengekspor data laporan ke Google Sheets.", "success");
+            })
+            .catch(e => {
+                console.error("Sheets error:", e);
+                setConnectionStatus('sheet', false);
+            });
+        }
+
+        function sendWhatsAppNotification(data) {
+            setConnectionStatus('wa', true);
+            const msg = `*LAPORAN ASESMEN PT MINUM REMPAH INDONESIA*\n\n` +
+                        `*Kandidat:* ${data.candidate.name}\n` +
+                        `*Posisi:* ${data.candidate.role}\n` +
+                        `*Pendidikan / Usia:* ${data.candidate.education} / ${data.candidate.age} Thn\n\n` +
+                        `*HASIL NILAI:* \n` +
+                        `- IQ: ${data.scores.iq} | EQ: ${data.scores.eq}\n` +
+                        `- SQ: ${data.scores.sq} | Psikotes: ${data.scores.psikotes}\n` +
+                        `- Teknis Jabatan: ${data.scores.teknis}\n` +
+                        `- Profil DISC Utama: Tipe *${data.scores.dominantDISC}*\n\n` +
+                        `*SKRINING RESIKO:* \n` +
+                        `- Judi Online: ${data.scores.risk.judol}\n` +
+                        `- Pinjaman Online: ${data.scores.risk.pinjol}\n` +
+                        `- Kasus Kriminal: ${data.scores.risk.kriminal}\n` +
+                        `- Ormas/Gengster: ${data.scores.risk.radical}\n\n` +
+                        `*KECOCOKAN KARIR:* *${data.scores.matchScore}%*\n\n` +
+                        `_Sistem Terintegrasi MRI 2026_`;
+
+            fetch('https://api.fonnte.com/send', {
+                method: 'POST',
+                headers: { 'Authorization': appConfig.fonnteToken },
+                body: new URLSearchParams({
+                    target: appConfig.adminPhone,
+                    message: msg
+                })
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res.status) {
+                    showToast("WhatsApp Terkirim", "Notifikasi kesimpulan laporan sukses terkirim ke WhatsApp pimpinan.", "success");
+                } else {
+                    setConnectionStatus('wa', false);
+                }
+            })
+            .catch(e => {
+                console.error("WA error:", e);
+                setConnectionStatus('wa', false);
+            });
+        }
+
+        // ================= AUTHENTICATION RESILIENT FLOW =================
+        document.getElementById('btn-goto-auth').addEventListener('click', () => {
+            if (currentView === 'dashboard') {
+                switchView('dashboard');
+            } else {
+                switchView('dashboard-auth');
+            }
+        });
+
+        document.getElementById('btn-cancel-auth').addEventListener('click', () => {
+            switchView(candidateData.name ? 'instructions' : 'registration');
+        });
+
+        document.getElementById('form-dashboard-auth').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const password = document.getElementById('auth-password').value;
+            // Case-Insensitive & Space-Resilient Autoclean mri2026
+            const cleanedPassword = password.replace(/\s+/g, '').toLowerCase().trim();
+            
+            if (cleanedPassword === 'mri2026') {
+                document.getElementById('auth-password').value = '';
+                switchView('dashboard');
+                showToast("Akses Diterima", "Selamat datang Administrator PT MRI.", "success");
+                
+                populateDashboardFilters();
+                updateRolesAndEducationsUi();
+                reloadDashboardData();
+            } else {
+                showToast("Akses Ditolak", "Kata sandi salah. Silakan coba kembali.", "error");
+            }
+        });
+
+        document.getElementById('btn-logout-dashboard').addEventListener('click', () => {
+            switchView('registration');
+            showToast("Keluar Admin", "Sesi administrator telah diakhiri.", "info");
+        });
+
+        // ================= ADMIN DASHBOARD CONTROLLERS & REAL-TIME SYNC =================
+        function initRealTimeSync() {
+            if (!db) return;
+            const ref = collection(db, 'candidates');
+            onSnapshot(ref, (snap) => {
+                allCandidatesList = [];
+                snap.forEach(d => allCandidatesList.push(d.data()));
+                reloadDashboardData();
+            }, (e) => {
+                console.error("Firebase sync error:", e);
+            });
+        }
+
+        function reloadDashboardData() {
+            applyFiltersAndSearch();
+            renderAdminQuestionsTable();
+        }
+
+        // Tab Navigation Mechanism inside Dashboard
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('bg-herbal-850', 'text-white');
+                    b.classList.add('text-slate-500', 'hover:bg-slate-100');
+                });
+                btn.classList.remove('text-slate-500', 'hover:bg-slate-100');
+                btn.classList.add('bg-herbal-850', 'text-white');
+
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                document.getElementById(btn.dataset.tab).classList.remove('hidden');
+            });
+        });
+
+        // Populate Dashboard Dropdowns up to Year 2035
+        function populateDashboardFilters() {
+            const daySelect = document.getElementById('filter-day');
+            daySelect.innerHTML = `<option value="">Semua Hari</option>`;
+            for (let d = 1; d <= 31; d++) {
+                const opt = document.createElement('option');
+                opt.value = d.toString().padStart(2, '0');
+                opt.textContent = d.toString();
+                daySelect.appendChild(opt);
+            }
+
+            const yearSelect = document.getElementById('filter-year');
+            yearSelect.innerHTML = `<option value="">Semua Tahun</option>`;
+            for (let y = 2026; y <= 2035; y++) {
+                const opt = document.createElement('option');
+                opt.value = y.toString();
+                opt.textContent = y.toString();
+                yearSelect.appendChild(opt);
+            }
+        }
+
+        function applyFiltersAndSearch() {
+            const fDay = document.getElementById('filter-day').value;
+            const fMonth = document.getElementById('filter-month').value;
+            const fYear = document.getElementById('filter-year').value;
+            const search = document.getElementById('search-candidate').value.toLowerCase().trim();
+
+            let list = [...allCandidatesList];
+
+            if (fDay || fMonth || fYear) {
+                list = list.filter(item => {
+                    const date = new Date(item.submittedAt);
+                    const day = date.getDate().toString().padStart(2, '0');
+                    const month = date.getMonth().toString();
+                    const year = date.getFullYear().toString();
+
+                    let ok = true;
+                    if (fDay && day !== fDay) ok = false;
+                    if (fMonth && month !== fMonth) ok = false;
+                    if (fYear && year !== fYear) ok = false;
+                    return ok;
+                });
+            }
+
+            if (search) {
+                list = list.filter(item => {
+                    return item.candidate.name.toLowerCase().includes(search) || 
+                           item.candidate.phone.includes(search);
+                });
+            }
+
+            // Peringkat teratas (Leaderboard)
+            list.sort((a, b) => b.scores.matchScore - a.scores.matchScore);
+
+            renderLeaderboardTable(list);
+            renderStatsSummary(list);
+            render9BoxMatrix(list);
+        }
+
+        document.getElementById('filter-day').addEventListener('change', applyFiltersAndSearch);
+        document.getElementById('filter-month').addEventListener('change', applyFiltersAndSearch);
+        document.getElementById('filter-year').addEventListener('change', applyFiltersAndSearch);
+        document.getElementById('search-candidate').addEventListener('input', applyFiltersAndSearch);
+        document.getElementById('btn-refresh-dashboard').addEventListener('click', () => {
+            reloadDashboardData();
+            showToast("Data Disegarkan", "Database real-time diperbarui.", "success");
+        });
+
+        // ================= 9-BOX TALENT & RISK MATRIX RENDERER =================
+        function render9BoxMatrix(candidates) {
+            const boxes = [
+                'high-low', 'high-med', 'high-high',
+                'med-low', 'med-med', 'med-high',
+                'low-low', 'low-med', 'low-high'
+            ];
+            boxes.forEach(id => {
+                const el = document.getElementById(`matrix-${id}`);
+                if (el) el.innerHTML = '';
+            });
+
+            candidates.forEach(c => {
+                // Skrining RAG
+                let isHighRisk = c.scores.risk.pinjol === 'RED' || c.scores.risk.judol === 'RED' || c.scores.risk.kriminal === 'RED' || c.scores.risk.radical === 'RED';
+                let isMedRisk = !isHighRisk && (c.scores.risk.pinjol === 'AMBER' || c.scores.risk.judol === 'AMBER' || c.scores.risk.kriminal === 'AMBER' || c.scores.risk.radical === 'AMBER');
+
+                let riskKey = isHighRisk ? 'high' : isMedRisk ? 'med' : 'low';
+                let compKey = c.scores.matchScore >= 80 ? 'high' : c.scores.matchScore >= 60 ? 'med' : 'low';
+
+                const targetEl = document.getElementById(`matrix-${riskKey}-${compKey}`);
+                if (targetEl) {
+                    const pill = document.createElement('span');
+                    pill.className = `px-2 py-1 rounded bg-slate-900/10 border border-slate-900/15 cursor-pointer hover:bg-slate-900/20 transition-all font-bold m-0.5 inline-block`;
+                    pill.textContent = c.candidate.name;
+                    pill.addEventListener('click', () => openDetailedReport(c));
+                    targetEl.appendChild(pill);
+                }
+            });
+
+            // Isi keterangan kosong
+            boxes.forEach(id => {
+                const el = document.getElementById(`matrix-${id}`);
+                if (el && el.children.length === 0) {
+                    el.innerHTML = `<span class="text-[10px] text-slate-400 font-medium italic">Tidak ada kandidat</span>`;
+                }
+            });
+        }
+
+        function renderLeaderboardTable(data) {
+            const tbody = document.getElementById('candidate-table-body');
+            tbody.innerHTML = '';
+
+            document.getElementById('candidate-count-badge').textContent = `${data.length} Pelamar Terdaftar`;
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="text-center py-8 text-slate-400 font-medium">Data pelamar tidak ditemukan.</td></tr>`;
+                return;
+            }
+
+            data.forEach((item) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-all border-b border-slate-100";
+                
+                const getRiskBadge = (status) => {
+                    if (status === 'RED') return `<span class="px-2 py-0.5 rounded text-[9px] font-black bg-rose-100 text-rose-700"><i class="fa-solid fa-circle-exclamation"></i> TINGGI</span>`;
+                    if (status === 'AMBER') return `<span class="px-2 py-0.5 rounded text-[9px] font-black bg-amber-100 text-amber-700"><i class="fa-solid fa-triangle-exclamation"></i> SEDANG</span>`;
+                    return `<span class="px-2 py-0.5 rounded text-[9px] font-black bg-emerald-100 text-emerald-700"><i class="fa-solid fa-circle-check"></i> AMAN</span>`;
+                };
+
+                // AI Decision heuristics
+                let aiDecisionBadge = `<span class="px-2 py-1 rounded-xl text-[9px] font-black bg-emerald-600 text-white"><i class="fa-solid fa-user-check"></i> REKOMENDASI</span>`;
+                if (item.scores.risk.pinjol === 'RED' || item.scores.risk.judol === 'RED' || item.scores.risk.kriminal === 'RED' || item.scores.risk.radical === 'RED') {
+                    aiDecisionBadge = `<span class="px-2 py-1 rounded-xl text-[9px] font-black bg-rose-600 text-white"><i class="fa-solid fa-ban"></i> TOLAK (RISIKO)</span>`;
+                } else if (item.scores.matchScore < 60) {
+                    aiDecisionBadge = `<span class="px-2 py-1 rounded-xl text-[9px] font-black bg-amber-500 text-slate-900"><i class="fa-solid fa-triangle-exclamation"></i> PERTIMBANGKAN</span>`;
+                }
+
+                tr.innerHTML = `
+                    <td class="py-4 px-6">
+                        <div class="font-bold text-slate-850">${item.candidate.name}</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">${item.candidate.phone} | Usia ${item.candidate.age} Thn</div>
+                    </td>
+                    <td class="py-4 px-6 text-center">
+                        <span class="px-2 py-1 rounded-md text-[10px] font-bold uppercase ${
+                            item.candidate.role === 'Acaraki' ? 'bg-amber-100 text-amber-800' :
+                            item.candidate.role === 'Kasir' ? 'bg-emerald-100 text-emerald-800' :
+                            'bg-sky-100 text-sky-800'
+                        }">${item.candidate.role}</span>
+                    </td>
+                    <td class="py-4 px-6 text-center font-bold text-slate-750">
+                        IQ: ${item.scores.iq} | EQ: ${item.scores.eq} | SQ: ${item.scores.sq}
+                    </td>
+                    <td class="py-4 px-6 text-center font-bold text-herbal-700 bg-herbal-50/20">${item.scores.dominantDISC}</td>
+                    <td class="py-4 px-6 text-center">
+                        <div class="flex flex-col gap-1 items-center">
+                            <span class="text-[9px] text-slate-400">Judi: ${getRiskBadge(item.scores.risk.judol)}</span>
+                            <span class="text-[9px] text-slate-400">Pinjol: ${getRiskBadge(item.scores.risk.pinjol)}</span>
+                        </div>
+                    </td>
+                    <td class="py-4 px-6 text-center">
+                        <div class="flex flex-col gap-1 items-center">
+                            <span class="text-[9px] text-slate-400">Pidana: ${getRiskBadge(item.scores.risk.kriminal)}</span>
+                            <span class="text-[9px] text-slate-400">Ormas: ${getRiskBadge(item.scores.risk.radical)}</span>
+                        </div>
+                    </td>
+                    <td class="py-4 px-6 text-center text-slate-750">
+                        Tek: ${item.scores.teknis} | Psi: ${item.scores.psikotes || 0}
+                    </td>
+                    <td class="py-4 px-6 text-center">
+                        <div class="flex items-center justify-center gap-1.5">
+                            <span class="font-extrabold text-slate-900">${item.scores.matchScore}%</span>
+                            <span class="text-[9px] text-slate-400 italic">${item.scores.matchScore >= 80 ? '🔥 Cocok' : item.scores.matchScore >= 60 ? '👍 Cukup' : '⚠️ Kurang'}</span>
+                        </div>
+                    </td>
+                    <td class="py-4 px-6 text-center">
+                        ${aiDecisionBadge}
+                    </td>
+                    <td class="py-4 px-6 text-center">
+                        <div class="flex items-center justify-center gap-1.5">
+                            <button class="btn-detail bg-herbal-850 hover:bg-herbal-800 text-white p-1.5 rounded-lg text-xs" data-id="${item.id}">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </button>
+                            <button class="btn-delete bg-rose-500 hover:bg-rose-600 text-white p-1.5 rounded-lg text-xs" data-id="${item.id}">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+
+                tr.querySelector('.btn-detail').addEventListener('click', () => openDetailedReport(item));
+                tr.querySelector('.btn-delete').addEventListener('click', () => deleteCandidate(item.id, item.candidate.name));
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function deleteCandidate(id, name) {
+            showConfirm("Hapus Pelamar", `Apakah Anda yakin ingin menghapus data pelamar "${name}" secara permanen?`, async () => {
+                if (isFirebaseConnected && db) {
+                    try {
+                        const docRef = doc(db, 'candidates', id);
+                        await deleteDoc(docRef);
+                        showToast("Hapus Sukses", "Data peserta berhasil dihapus dari server pusat.", "success");
+                    } catch (e) {
+                        console.error("Gagal menghapus database:", e);
+                    }
+                } else {
+                    allCandidatesList = allCandidatesList.filter(item => item.id !== id);
+                    localStorage.setItem('mri_candidates_fallback', JSON.stringify(allCandidatesList));
+                    reloadDashboardData();
+                    showToast("Hapus Lokal", "Data pelamar berhasil dihapus dari memori lokal.", "success");
+                }
+            });
+        }
+
+        function renderStatsSummary(data) {
+            document.getElementById('stat-total-candidates').textContent = data.length;
+            document.getElementById('stat-total-acaraki').textContent = data.filter(c => c.candidate.role === 'Acaraki').length;
+            document.getElementById('stat-total-kasir').textContent = data.filter(c => c.candidate.role === 'Kasir').length;
+            document.getElementById('stat-total-kapten').textContent = data.filter(c => c.candidate.role === 'Kapten').length;
+        }
+
+        // ================= GEMINI AI DECISION HR INTEGRATION =================
+        async function fetchGeminiAIAnalysis(prompt, outputEl) {
+            outputEl.innerHTML = `<div class="flex items-center gap-2"><i class="fa-solid fa-circle-notch animate-spin text-rempah-500"></i> <span class="text-gray-300">Menghubungkan ke Gemini AI Brain & Menganalisis Database...</span></div>`;
+            const apiKey = ""; // API Key handled by gateway or empty for direct use
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: {
+                    parts: [{ text: "Act as a prestigious global HR consultant with decades of experience in organizational psychology and F&B operations. Provide a critical, analytical and structured executive talent evaluation summary based on the provided candidates database. Always speak in Indonesian language, using clean and highly engaging corporate terminology." }]
+                }
+            };
+
+            try {
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text) {
+                    outputEl.innerHTML = `<div class="prose prose-invert text-xs text-gray-200 space-y-2">${markedHtmlParagraphs(text)}</div>`;
+                } else {
+                    outputEl.innerHTML = `<p class="text-rose-400 font-semibold">Gagal mengurai respons AI. Silakan coba kembali.</p>`;
+                }
+            } catch (err) {
+                console.error("Gemini AI integration error:", err);
+                outputEl.innerHTML = `<p class="text-rose-400 font-semibold">Koneksi dibatasi atau gagal menghubungi API Gemini. Periksa koneksi internet Anda.</p>`;
+            }
+        }
+
+        function markedHtmlParagraphs(text) {
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/\n\n/g, '<br><br>')
+                .replace(/\n/g, '<br>');
+        }
+
+        document.getElementById('btn-generate-ai-audit').addEventListener('click', () => {
+            if (allCandidatesList.length === 0) {
+                showToast("Data Kosong", "Belum ada data pelamar yang terdaftar untuk dilakukan audit AI.", "warning");
+                return;
+            }
+
+            const candidatesDataSummary = allCandidatesList.map(c => ({
+                nama: c.candidate.name,
+                posisi: c.candidate.role,
+                nilai_iq: c.scores.iq,
+                nilai_eq: c.scores.eq,
+                nilai_sq: c.scores.sq,
+                nilai_teknis: c.scores.teknis,
+                disc_dominan: c.scores.dominantDISC,
+                tingkat_kecocokan: c.scores.matchScore + '%',
+                risiko_pinjol: c.scores.risk.pinjol,
+                risiko_judol: c.scores.risk.judol,
+                risiko_kriminal: c.scores.risk.kriminal,
+                risiko_radikal: c.scores.risk.radical,
+                pengalaman: c.candidate.experience,
+                tenur: c.candidate.tenure,
+                ambisi: c.candidate.ambitions,
+                kendala: c.candidate.constraints
+            }));
+
+            const prompt = `Analisa database calon pekerja PT Minum Rempah Indonesia berikut secara mendalam:\n` +
+                           `${JSON.stringify(candidatesDataSummary, null, 2)}\n\n` +
+                           `Berikan evaluasi terhadap peringkat bakat terbaik, identifikasi risiko tertinggi, serta masukan pembinaan berstandar HRD Global (SHRM).`;
+
+            fetchGeminiAIAnalysis(prompt, document.getElementById('ai-global-response'));
+        });
+
+        document.getElementById('btn-send-custom-ai').addEventListener('click', () => {
+            const query = document.getElementById('ai-custom-query').value.trim();
+            if (!query) return;
+
+            const candidatesDataSummary = allCandidatesList.map(c => ({
+                nama: c.candidate.name,
+                posisi: c.candidate.role,
+                tingkat_kecocokan: c.scores.matchScore + '%',
+                risiko: c.scores.risk,
+                pengalaman: c.candidate.experience
+            }));
+
+            const prompt = `Gunakan basis data pelamar berikut:\n${JSON.stringify(candidatesDataSummary, null, 2)}\n\n` +
+                           `Pertanyaan Pengguna: "${query}"`;
+
+            fetchGeminiAIAnalysis(prompt, document.getElementById('ai-global-response'));
+            document.getElementById('ai-custom-query').value = '';
+        });
+
+        // ================= CRUD: DETAILED QUESTION MANAGEMENT =================
+        function renderAdminQuestionsTable() {
+            const filterCat = document.getElementById('filter-question-cat').value;
+            const tbody = document.getElementById('questions-table-body');
+            tbody.innerHTML = '';
+
+            let filtered = [...questionBank];
+            if (filterCat !== 'ALL') {
+                filtered = filtered.filter(q => q.category === filterCat);
+            }
+
+            // Tampilkan subset 100 soal di dalam render tabel admin untuk menjaga performa render DOM
+            const subset = filtered.slice(0, 100);
+
+            subset.forEach((q) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-all border-b border-slate-100";
+                
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-bold text-slate-500">${q.id}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[9px] font-bold uppercase">${q.category}</span>
+                        ${q.role ? `<span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-[9px] font-bold uppercase ml-1">${q.role}</span>` : ''}
+                    </td>
+                    <td class="py-3 px-4 text-slate-800 font-semibold max-w-xs truncate">${q.text}</td>
+                    <td class="py-3 px-4 text-slate-500">
+                        A: ${q.options.A.slice(0, 15)}... | B: ${q.options.B.slice(0, 15)}...
+                    </td>
+                    <td class="py-3 px-4 text-center font-bold text-emerald-600">${q.correct}</td>
+                    <td class="py-3 px-4 text-center">
+                        <div class="flex gap-2 justify-center">
+                            <button class="btn-edit-q text-blue-600 hover:text-blue-800 text-xs" data-id="${q.id}"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button class="btn-delete-q text-rose-500 hover:text-rose-700 text-xs" data-id="${q.id}"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                `;
+
+                tr.querySelector('.btn-edit-q').addEventListener('click', () => editQuestion(q.id));
+                tr.querySelector('.btn-delete-q').addEventListener('click', () => deleteQuestion(q.id));
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('filter-question-cat').addEventListener('change', renderAdminQuestionsTable);
+
+        function editQuestion(id) {
+            const q = questionBank.find(item => item.id === id);
+            if (!q) return;
+
+            document.getElementById('modal-question-title').textContent = "Ubah Soal Ujian";
+            document.getElementById('edit-q-id').value = q.id;
+            document.getElementById('edit-q-category').value = q.category;
+            document.getElementById('edit-q-text').value = q.text;
+            document.getElementById('edit-q-optA').value = q.options.A;
+            document.getElementById('edit-q-optB').value = q.options.B;
+            document.getElementById('edit-q-optC').value = q.options.C;
+            document.getElementById('edit-q-optD').value = q.options.D;
+            document.getElementById('edit-q-correct').value = q.correct;
+
+            toggleRoleSelection();
+            if (q.role) {
+                document.getElementById('edit-q-role').value = q.role;
+            }
+
+            document.getElementById('modal-question-editor').classList.remove('hidden');
+        }
+
+        document.getElementById('btn-add-question').addEventListener('click', () => {
+            document.getElementById('modal-question-title').textContent = "Tambah Soal Baru";
+            document.getElementById('edit-q-id').value = '';
+            document.getElementById('form-question-editor').reset();
+            toggleRoleSelection();
+            document.getElementById('modal-question-editor').classList.remove('hidden');
+        });
+
+        document.getElementById('edit-q-category').addEventListener('change', toggleRoleSelection);
+        function toggleRoleSelection() {
+            const cat = document.getElementById('edit-q-category').value;
+            const wrapper = document.getElementById('wrapper-q-role');
+            if (cat === 'Teknis') {
+                wrapper.classList.remove('hidden');
+            } else {
+                wrapper.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('form-question-editor').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-q-id').value;
+            const cat = document.getElementById('edit-q-category').value;
+            const text = document.getElementById('edit-q-text').value.trim();
+            const correct = document.getElementById('edit-q-correct').value;
+            
+            const qData = {
+                id: id || `CUSTOM_${crypto.randomUUID().slice(0, 8)}`,
+                category: cat,
+                text: text,
+                options: {
+                    A: document.getElementById('edit-q-optA').value.trim(),
+                    B: document.getElementById('edit-q-optB').value.trim(),
+                    C: document.getElementById('edit-q-optC').value.trim(),
+                    D: document.getElementById('edit-q-optD').value.trim(),
+                },
+                correct: correct
+            };
+
+            if (cat === 'Teknis') {
+                qData.role = document.getElementById('edit-q-role').value;
+            }
+
+            let customs = JSON.parse(localStorage.getItem('mri_custom_questions')) || [];
+            if (id) {
+                customs = customs.filter(q => q.id !== id);
+            }
+            customs.push(qData);
+            localStorage.setItem('mri_custom_questions', JSON.stringify(customs));
+
+            document.getElementById('modal-question-editor').classList.add('hidden');
+            reloadQuestionBank();
+            reloadDashboardData();
+            showToast("Soal Disimpan", "Soal seleksi sukses diperbarui.", "success");
+        });
+
+        document.getElementById('btn-close-q-modal').addEventListener('click', () => {
+            document.getElementById('modal-question-editor').classList.add('hidden');
+        });
+
+        function deleteQuestion(id) {
+            showConfirm("Hapus Soal", `Apakah Anda yakin ingin menghapus soal dengan ID: ${id}?`, () => {
+                let customs = JSON.parse(localStorage.getItem('mri_custom_questions')) || [];
+                customs = customs.filter(q => q.id !== id);
+                localStorage.setItem('mri_custom_questions', JSON.stringify(customs));
+                
+                reloadQuestionBank();
+                reloadDashboardData();
+                showToast("Soal Terhapus", "Soal seleksi dihapus dari database lokal.", "success");
+            });
+        }
+
+        // ================= DETAILED REPORT VISUALIZERS =================
+        let activeReport = null;
+
+        function openDetailedReport(data) {
+            activeReport = data;
+            const container = document.getElementById('report-content');
+
+            const pinjolRisk = data.scores.risk.pinjol;
+            const judolRisk = data.scores.risk.judol;
+            const krimRisk = data.scores.risk.kriminal;
+            const radRisk = data.scores.risk.radical;
+
+            const formatRiskColor = (status) => {
+                if (status === 'RED') return '<span class="text-rose-600 font-extrabold"><i class="fa-solid fa-circle-exclamation"></i> TINGGI (BERBAHAYA)</span>';
+                if (status === 'AMBER') return '<span class="text-amber-500 font-extrabold"><i class="fa-solid fa-triangle-exclamation"></i> SEDANG (WASPADAI)</span>';
+                return '<span class="text-emerald-600 font-extrabold"><i class="fa-solid fa-circle-check"></i> RENDAH (AMAN)</span>';
+            };
+
+            let aiDecision = "DIREKOMENDASI (LOLOS)";
+            let aiColor = "text-emerald-700 bg-emerald-50 border-emerald-200";
+            let aiNarrative = `Kandidat memiliki skor kompetensi **${data.scores.matchScore}%** dengan rekam jejak skrining moral yang sangat prima. Berdasarkan standardisasi HRD global, karakter **${data.scores.dominantDISC}** miliknya sangat mendukung sinergi peran **${data.candidate.role}**.`;
+            
+            if (pinjolRisk === 'RED' || judolRisk === 'RED' || krimRisk === 'RED' || radRisk === 'RED') {
+                aiDecision = "DITOLAK (RESIKO TINGGI)";
+                aiColor = "text-rose-700 bg-rose-50 border-rose-200";
+                aiNarrative = "Kandidat terdeteksi memiliki riwayat kerawanan perilaku berisiko tinggi (finansial/judi/hukum). Demi keselamatan aset, iklim kerja kondusif, dan integritas PT Minum Rempah Indonesia, kandidat ini **sangat tidak direkomendasikan** untuk dilanjutkan.";
+            } else if (data.scores.matchScore < 60) {
+                aiDecision = "PERTIMBANGKAN DENGAN PELATIHAN";
+                aiColor = "text-amber-700 bg-amber-50 border-amber-200";
+                aiNarrative = "Kandidat memiliki risiko moral yang aman, namun kecocokan keterampilan teknis operasional masih memerlukan bimbingan intensif sebelum dapat mandiri.";
+            }
+
+            container.innerHTML = `
+                <div class="text-center border-b border-dashed border-slate-200 pb-4">
+                    <h2 class="font-serif font-bold text-xl text-herbal-900">PT MINUM REMPAH INDONESIA</h2>
+                    <p class="text-[10px] tracking-widest uppercase text-slate-500 mt-1">Laporan Resmi Evaluasi Kompetensi & Skrining Risiko Perilaku</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100 text-xs">
+                    <div>
+                        <p class="text-slate-400 font-bold uppercase">Nama Pelamar</p>
+                        <p class="font-bold text-slate-800 text-sm mt-0.5">${data.candidate.name}</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 font-bold uppercase">WhatsApp</p>
+                        <p class="font-bold text-slate-800 text-sm mt-0.5">${data.candidate.phone}</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 font-bold uppercase">Target Posisi</p>
+                        <p class="font-bold text-amber-800 text-sm mt-0.5">${data.candidate.role}</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 font-bold uppercase">Pendidikan / Usia</p>
+                        <p class="font-bold text-slate-800 text-sm mt-0.5">${data.candidate.education} / ${data.candidate.age} Tahun</p>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 text-xs space-y-2">
+                    <h4 class="font-serif font-black text-slate-800 uppercase text-[10px] tracking-wider border-b border-slate-200 pb-2">Informasi Onboarding Latar Belakang</h4>
+                    <p><strong>Hobi:</strong> ${data.candidate.hobbies || '-'}</p>
+                    <p><strong>Pengalaman Masa Kerja:</strong> ${data.candidate.tenure || '-'}</p>
+                    <p><strong>Detail Pekerjaan Terakhir:</strong> ${data.candidate.experience || '-'}</p>
+                    <p><strong>Motivasi Utama Bekerja:</strong> ${data.candidate.ambitions || '-'}</p>
+                    <p><strong>Kendala Operasional Terbesar:</strong> ${data.candidate.constraints || '-'}</p>
+                </div>
+
+                <div>
+                    <h4 class="font-serif font-bold text-base text-slate-800 mb-2">Matriks Nilai Kecerdasan</h4>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                        <div class="p-3 bg-white border rounded-xl text-center shadow-inner">
+                            <span class="text-[10px] font-bold text-slate-400 block">TES IQ</span>
+                            <span class="font-serif font-black text-2xl text-slate-800 mt-0.5 block">${data.scores.iq}</span>
+                        </div>
+                        <div class="p-3 bg-white border rounded-xl text-center shadow-inner">
+                            <span class="text-[10px] font-bold text-slate-400 block">TES EQ</span>
+                            <span class="font-serif font-black text-2xl text-slate-800 mt-0.5 block">${data.scores.eq}</span>
+                        </div>
+                        <div class="p-3 bg-white border rounded-xl text-center shadow-inner">
+                            <span class="text-[10px] font-bold text-slate-400 block">TES SQ</span>
+                            <span class="font-serif font-black text-2xl text-slate-800 mt-0.5 block">${data.scores.sq}</span>
+                        </div>
+                        <div class="p-3 bg-white border rounded-xl text-center shadow-inner">
+                            <span class="text-[10px] font-bold text-slate-400 block">PSIKOTES</span>
+                            <span class="font-serif font-black text-2xl text-slate-800 mt-0.5 block">${data.scores.psikotes || 0}</span>
+                        </div>
+                        <div class="p-3 bg-white border rounded-xl text-center shadow-inner">
+                            <span class="text-[10px] font-bold text-slate-400 block">TEKNIS</span>
+                            <span class="font-serif font-black text-2xl text-slate-800 mt-0.5 block">${data.scores.teknis}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-serif font-bold text-base text-slate-800 mb-2">Matriks Skrining Risiko Perilaku</h4>
+                    <div class="grid grid-cols-2 gap-4 bg-white p-4 border rounded-2xl shadow-inner text-xs">
+                        <div>
+                            <p class="text-slate-500 font-bold uppercase">Kecenderungan Judi Online:</p>
+                            <p class="mt-1">${formatRiskColor(judolRisk)}</p>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 font-bold uppercase">Keterlibatan Pinjaman Online:</p>
+                            <p class="mt-1">${formatRiskColor(pinjolRisk)}</p>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 font-bold uppercase">Keterlibatan Ormas / Radikalisme:</p>
+                            <p class="mt-1">${formatRiskColor(radRisk)}</p>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 font-bold uppercase">Rekam Hukum Kriminalitas:</p>
+                            <p class="mt-1">${formatRiskColor(krimRisk)}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 border rounded-2xl ${aiColor}">
+                    <h3 class="font-serif font-bold text-sm">Kesimpulan Evaluasi Pintar AI HRD MRI</h3>
+                    <p class="text-xs font-black uppercase mt-1">Status Keputusan: ${aiDecision}</p>
+                    <p class="text-xs leading-relaxed mt-2">${aiNarrative}</p>
+                </div>
+            `;
+
+            document.getElementById('modal-report').classList.remove('hidden');
+        }
+
+        document.getElementById('btn-print-pdf').addEventListener('click', () => {
+            if (!activeReport) return;
+            const element = document.getElementById('report-content');
+            const opt = {
+                margin: 10,
+                filename: `Hasil-Asesmen_MRI_${activeReport.candidate.name}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            showToast("Menyiapkan PDF", "Mengunduh file laporan PDF...", "info");
+            html2pdf().from(element).set(opt).save().then(() => {
+                showToast("Selesai", "Laporan PDF berhasil diunduh.", "success");
+            });
+        });
+
+        document.getElementById('btn-close-report').addEventListener('click', closeModalReport);
+        document.getElementById('btn-close-report-footer').addEventListener('click', closeModalReport);
+        function closeModalReport() {
+            document.getElementById('modal-report').classList.add('hidden');
+        }
+
+        // ================= INTEGRATION CONFIG MANAGEMENT =================
+        document.getElementById('btn-open-settings').addEventListener('click', () => {
+            document.getElementById('cfg-sheet-url').value = appConfig.sheetUrl;
+            document.getElementById('cfg-fonnte-token').value = appConfig.fonnteToken;
+            document.getElementById('cfg-admin-phone').value = appConfig.adminPhone;
+            document.getElementById('modal-settings').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-close-settings').addEventListener('click', () => {
+            document.getElementById('modal-settings').classList.add('hidden');
+        });
+
+        document.getElementById('btn-save-settings').addEventListener('click', () => {
+            const url = document.getElementById('cfg-sheet-url').value.trim();
+            const token = document.getElementById('cfg-fonnte-token').value.trim();
+            const phone = document.getElementById('cfg-admin-phone').value.trim();
+
+            appConfig.sheetUrl = url;
+            appConfig.fonnteToken = token;
+            appConfig.adminPhone = phone;
+
+            localStorage.setItem('cfg_sheet_url', url);
+            localStorage.setItem('cfg_fonnte_token', token);
+            localStorage.setItem('cfg_admin_phone', phone);
+
+            checkIntegrationsStatus();
+            document.getElementById('modal-settings').classList.add('hidden');
+            showToast("Parameter Disimpan", "Setelan parameter sukses diperbarui.", "success");
+        });
+
+        document.getElementById('btn-restart-app').addEventListener('click', () => {
+            document.getElementById('form-registration').reset();
+            examAnswers = {};
+            currentQuestionIndex = 0;
+            switchView('registration');
+        });
+
+        // Initialize App on Window Load
+        window.addEventListener('load', () => {
+            reloadQuestionBank();
+            updateRolesAndEducationsUi();
+            checkIntegrationsStatus();
+        });
+    </script>
+</body>
+</html>
